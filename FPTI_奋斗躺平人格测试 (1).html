@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FPTI 奋斗躺平人格测试 | 职场生存图鉴</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Outfit:wght@400;600;800;900&display=swap');
+
+        :root {
+            --hue: 265;
+            --primary: hsl(var(--hue), 85%, 60%);
+            --primary-glow: rgba(138, 43, 226, 0.4);
+            --secondary: hsl(calc(var(--hue) + 40), 70%, 55%);
+            --surface: #0a0a0f;
+            --surface-card: #14141f;
+            --surface-elevated: #1c1c2e;
+            --on-surface: #e8e8f0;
+            --on-surface-dim: #8888a0;
+            --border: rgba(255,255,255,0.06);
+            --border-hover: rgba(138, 43, 226, 0.4);
+            --radius-sm: 12px;
+            --radius-md: 20px;
+            --radius-lg: 28px;
+            --radius-full: 9999px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: var(--surface);
+            color: var(--on-surface);
+            font-family: 'Noto Sans SC', 'Outfit', system-ui, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ===== 背景氛围 ===== */
+        .bg-atmosphere {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .bg-atmosphere::before {
+            content: '';
+            position: absolute;
+            top: -30%; left: -20%;
+            width: 60vw; height: 60vw;
+            background: radial-gradient(circle, rgba(138,43,226,0.12) 0%, transparent 70%);
+            animation: floatBlob 20s ease-in-out infinite;
+        }
+        .bg-atmosphere::after {
+            content: '';
+            position: absolute;
+            bottom: -20%; right: -15%;
+            width: 50vw; height: 50vw;
+            background: radial-gradient(circle, rgba(255,107,53,0.08) 0%, transparent 70%);
+            animation: floatBlob 25s ease-in-out infinite reverse;
+        }
+        @keyframes floatBlob {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(5%, -8%) scale(1.1); }
+            66% { transform: translate(-3%, 5%) scale(0.95); }
+        }
+
+        /* ===== 容器 ===== */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 1.5rem 1.25rem;
+            min-height: 100vh;
+        }
+
+        /* ===== 通用动画 ===== */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(40px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+
+        .screen { display: none; }
+        .screen.active { display: block; animation: fadeInUp 0.6s ease; }
+
+        /* ===== 欢迎页 ===== */
+        .welcome { text-align: center; padding-top: 8vh; }
+        .fpti-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1.5rem;
+            border-radius: var(--radius-full);
+            background: rgba(138,43,226,0.1);
+            border: 1px solid rgba(138,43,226,0.25);
+            font-family: 'Outfit', monospace;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            color: var(--primary);
+            margin-bottom: 2rem;
+            animation: fadeIn 1s ease 0.2s both;
+        }
+        .fpti-badge .dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--primary);
+            animation: pulse 2s ease infinite;
+        }
+        .welcome-logo {
+            font-size: 5rem;
+            margin-bottom: 1.5rem;
+            filter: drop-shadow(0 0 40px rgba(138,43,226,0.5));
+            animation: fadeInUp 0.8s ease 0.3s both;
+        }
+        .welcome h1 {
+            font-family: 'Outfit', 'Noto Sans SC', sans-serif;
+            font-size: clamp(2.2rem, 6vw, 3.2rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, #a855f7, #6366f1, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.75rem;
+            animation: fadeInUp 0.8s ease 0.4s both;
+        }
+        .welcome .subtitle {
+            font-size: 1.05rem;
+            color: var(--on-surface-dim);
+            margin-bottom: 2.5rem;
+            line-height: 1.6;
+            animation: fadeInUp 0.8s ease 0.5s both;
+        }
+        .tag-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.6rem;
+            margin-bottom: 3rem;
+            animation: fadeInUp 0.8s ease 0.6s both;
+        }
+        .chip {
+            padding: 0.45rem 1.1rem;
+            border-radius: var(--radius-full);
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            font-size: 0.88rem;
+            color: var(--on-surface-dim);
+            transition: all 0.3s ease;
+            cursor: default;
+        }
+        .chip:hover {
+            transform: translateY(-2px);
+            background: rgba(138,43,226,0.1);
+            border-color: var(--border-hover);
+            color: var(--on-surface);
+        }
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: linear-gradient(135deg, #8b5cf6, #6366f1);
+            color: white;
+            border: none;
+            padding: 1rem 2.5rem;
+            border-radius: var(--radius-full);
+            font-size: 1.1rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            box-shadow: 0 4px 20px var(--primary-glow);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.8s ease 0.7s both;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px var(--primary-glow);
+        }
+        .btn-primary:active { transform: scale(0.97); }
+
+        .welcome-footer {
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+            animation: fadeIn 1s ease 1s both;
+        }
+        .welcome-footer p {
+            font-size: 0.8rem;
+            color: var(--on-surface-dim);
+            opacity: 0.6;
+            line-height: 1.8;
+        }
+
+        /* ===== 答题页 ===== */
+        .quiz-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+        .quiz-counter {
+            font-family: 'Outfit', monospace;
+            font-size: 0.85rem;
+            color: var(--on-surface-dim);
+            font-weight: 600;
+        }
+        .quiz-counter span { color: var(--primary); }
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            color: var(--on-surface-dim);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-full);
+            font-size: 0.85rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-back:hover {
+            background: rgba(255,255,255,0.1);
+            color: var(--on-surface);
+        }
+        .btn-back:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        .btn-back svg { width: 16px; height: 16px; }
+
+        .progress-track {
+            height: 4px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 2px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .question-card {
+            background: var(--surface-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            animation: slideInRight 0.4s ease;
+        }
+        .q-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: var(--radius-full);
+            background: rgba(138,43,226,0.12);
+            color: var(--primary);
+            font-size: 0.78rem;
+            font-weight: 700;
+            font-family: 'Outfit', monospace;
+            margin-bottom: 1rem;
+        }
+        .q-text {
+            font-size: 1.15rem;
+            font-weight: 600;
+            line-height: 1.75;
+            color: var(--on-surface);
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 0.85rem;
+            animation: fadeInUp 0.4s ease 0.1s both;
+        }
+        .option-btn {
+            background: var(--surface-card);
+            border: 1px solid var(--border);
+            padding: 1.15rem 1.25rem;
+            border-radius: var(--radius-md);
+            color: var(--on-surface);
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.2, 0, 0, 1);
+            display: flex;
+            align-items: flex-start;
+            gap: 0.85rem;
+            font-size: 0.93rem;
+            line-height: 1.55;
+            font-family: inherit;
+        }
+        .option-btn:hover {
+            background: var(--surface-elevated);
+            border-color: var(--border-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(138,43,226,0.15);
+        }
+        .option-btn:active { transform: scale(0.98); }
+        .opt-letter {
+            width: 30px; height: 30px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.82rem;
+            flex-shrink: 0;
+            font-family: 'Outfit', monospace;
+            color: var(--on-surface-dim);
+            transition: all 0.25s ease;
+        }
+        .option-btn:hover .opt-letter {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* ===== 结果页 ===== */
+        .result-hero {
+            text-align: center;
+            padding: 2rem 0;
+        }
+        .result-emoji {
+            font-size: 4.5rem;
+            margin-bottom: 1rem;
+            animation: breathe 3s ease infinite;
+        }
+        .result-type-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--on-surface-dim);
+            margin-bottom: 0.5rem;
+        }
+        .result-tag {
+            font-size: 2.8rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 40px currentColor;
+        }
+        .result-desc {
+            font-size: 1rem;
+            color: var(--on-surface-dim);
+            max-width: 420px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        .chart-container {
+            background: var(--surface-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin: 2rem 0;
+            position: relative;
+            height: 320px;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 2rem 0;
+        }
+        .btn-share {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: linear-gradient(135deg, #8b5cf6, #6366f1);
+            color: white;
+            border: none;
+            padding: 0.9rem 2rem;
+            border-radius: var(--radius-full);
+            font-size: 1rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            box-shadow: 0 4px 20px var(--primary-glow);
+            transition: all 0.3s ease;
+        }
+        .btn-share:hover { transform: translateY(-2px); }
+        .btn-share:active { transform: scale(0.97); }
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid var(--border);
+            color: var(--on-surface);
+            padding: 0.9rem 2rem;
+            border-radius: var(--radius-full);
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-secondary:hover { background: rgba(255,255,255,0.1); }
+
+        /* ===== 宣言区域 ===== */
+        .manifesto {
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+        }
+        .manifesto-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--on-surface-dim);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        .manifesto-content {
+            background: var(--surface-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            font-size: 0.92rem;
+            line-height: 2;
+            color: var(--on-surface-dim);
+        }
+        .manifesto-content p {
+            margin-bottom: 1.2rem;
+            text-indent: 2em;
+        }
+        .manifesto-content p:last-child { margin-bottom: 0; }
+        .manifesto-content .highlight {
+            color: var(--on-surface);
+            font-weight: 600;
+        }
+        .manifesto-content .accent {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        /* 三段重要的话 - 视觉区分 */
+        .triple-repeat {
+            margin-top: 2rem;
+        }
+        .repeat-block {
+            padding: 1.5rem;
+            border-radius: var(--radius-md);
+            margin-bottom: 1rem;
+            position: relative;
+            overflow: hidden;
+            line-height: 1.9;
+            font-size: 0.9rem;
+        }
+        .repeat-block::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 4px;
+        }
+        .repeat-block:nth-child(1) {
+            background: rgba(138, 43, 226, 0.06);
+            border: 1px solid rgba(138, 43, 226, 0.15);
+            color: #c4b5fd;
+        }
+        .repeat-block:nth-child(1)::before {
+            background: linear-gradient(180deg, #8b5cf6, #6366f1);
+        }
+        .repeat-block:nth-child(2) {
+            background: rgba(236, 72, 153, 0.06);
+            border: 1px solid rgba(236, 72, 153, 0.15);
+            color: #f9a8d4;
+        }
+        .repeat-block:nth-child(2)::before {
+            background: linear-gradient(180deg, #ec4899, #f43f5e);
+        }
+        .repeat-block:nth-child(3) {
+            background: rgba(245, 158, 11, 0.06);
+            border: 1px solid rgba(245, 158, 11, 0.15);
+            color: #fcd34d;
+        }
+        .repeat-block:nth-child(3)::before {
+            background: linear-gradient(180deg, #f59e0b, #ef4444);
+        }
+        .repeat-label {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            padding: 0.2rem 0.6rem;
+            border-radius: var(--radius-full);
+            margin-bottom: 0.75rem;
+        }
+        .repeat-block:nth-child(1) .repeat-label {
+            background: rgba(138,43,226,0.2);
+            color: #a78bfa;
+        }
+        .repeat-block:nth-child(2) .repeat-label {
+            background: rgba(236,72,153,0.2);
+            color: #f472b6;
+        }
+        .repeat-block:nth-child(3) .repeat-label {
+            background: rgba(245,158,11,0.2);
+            color: #fbbf24;
+        }
+
+        .manifesto-closing {
+            margin-top: 2rem;
+            text-align: center;
+            padding: 2rem;
+            background: linear-gradient(135deg, rgba(138,43,226,0.08), rgba(236,72,153,0.05));
+            border: 1px solid rgba(138,43,226,0.15);
+            border-radius: var(--radius-lg);
+        }
+        .manifesto-closing .festival {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--on-surface);
+            margin-bottom: 1rem;
+        }
+        .manifesto-closing .thanks {
+            font-size: 0.9rem;
+            color: var(--on-surface-dim);
+            margin-bottom: 1.5rem;
+            line-height: 1.8;
+        }
+        .manifesto-closing .motto {
+            font-size: 1rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #a855f7, #ec4899, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.8;
+        }
+        .manifesto-closing .author {
+            margin-top: 1.5rem;
+            font-size: 0.85rem;
+            color: var(--on-surface-dim);
+            opacity: 0.7;
+        }
+
+        /* ===== 分享页 ===== */
+        .share-page { text-align: center; padding-top: 3vh; }
+        .share-card {
+            background: var(--surface-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem 2rem;
+            margin: 2rem 0;
+        }
+        .share-result-type {
+            font-size: 2.2rem;
+            font-weight: 900;
+            margin: 1rem 0 0.5rem;
+        }
+        .share-result-desc {
+            font-size: 0.9rem;
+            color: var(--on-surface-dim);
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+        .qr-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+        .qr-wrapper {
+            background: white;
+            padding: 16px;
+            border-radius: var(--radius-md);
+            display: inline-block;
+        }
+        .qr-hint {
+            font-size: 0.82rem;
+            color: var(--on-surface-dim);
+        }
+        .share-manifesto {
+            margin-top: 2rem;
+            text-align: left;
+        }
+        .share-manifesto .manifesto-content {
+            font-size: 0.85rem;
+            padding: 1.5rem;
+        }
+        .share-manifesto .repeat-block {
+            font-size: 0.82rem;
+            padding: 1.2rem;
+        }
+        .share-manifesto .manifesto-closing {
+            padding: 1.5rem;
+        }
+        .share-manifesto .manifesto-closing .festival {
+            font-size: 1rem;
+        }
+        .share-manifesto .manifesto-closing .motto {
+            font-size: 0.9rem;
+        }
+
+        .btn-back-result {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid var(--border);
+            color: var(--on-surface-dim);
+            padding: 0.7rem 1.5rem;
+            border-radius: var(--radius-full);
+            font-size: 0.9rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 1.5rem;
+        }
+        .btn-back-result:hover {
+            background: rgba(255,255,255,0.1);
+            color: var(--on-surface);
+        }
+
+        /* ===== 分享海报 ===== */
+        .poster-page { padding-top: 2vh; }
+        .poster-wrapper {
+            background: linear-gradient(160deg, #0f0c29, #1a1040, #24243e);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            border: 1px solid rgba(138,43,226,0.2);
+            position: relative;
+        }
+        .poster-wrapper::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(ellipse at 30% 20%, rgba(138,43,226,0.15) 0%, transparent 50%),
+                        radial-gradient(ellipse at 70% 80%, rgba(236,72,153,0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        .poster-inner {
+            position: relative;
+            z-index: 1;
+            padding: 2.5rem 2rem;
+        }
+        .poster-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+        }
+        .poster-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .poster-logo-icon {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        .poster-logo-text {
+            font-family: 'Outfit', monospace;
+            font-weight: 800;
+            font-size: 1rem;
+            letter-spacing: 0.08em;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .poster-version {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.3);
+            font-family: 'Outfit', monospace;
+        }
+        .poster-hero {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .poster-emoji {
+            font-size: 4rem;
+            margin-bottom: 0.5rem;
+        }
+        .poster-type {
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 0.75rem;
+            text-shadow: 0 0 30px currentColor;
+        }
+        .poster-desc {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.6);
+            line-height: 1.6;
+            max-width: 380px;
+            margin: 0 auto;
+        }
+        .poster-chart-area {
+            display: flex;
+            justify-content: center;
+            margin: 1.5rem 0;
+        }
+        .poster-chart-wrap {
+            width: 260px;
+            height: 260px;
+            position: relative;
+        }
+        .poster-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(138,43,226,0.3), transparent);
+            margin: 1.5rem 0;
+        }
+        .poster-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+        }
+        .poster-qr-section {
+            flex-shrink: 0;
+        }
+        .poster-qr-box {
+            background: white;
+            padding: 10px;
+            border-radius: 12px;
+            display: inline-block;
+        }
+        .poster-qr-text {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.4);
+            margin-top: 0.5rem;
+            text-align: center;
+        }
+        .poster-quote {
+            flex: 1;
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.45);
+            line-height: 1.7;
+            font-style: italic;
+        }
+        .poster-quote strong {
+            color: rgba(255,255,255,0.7);
+            font-style: normal;
+        }
+        .poster-footer {
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .poster-footer-text {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.25);
+        }
+        .poster-actions {
+            display: flex;
+            gap: 0.8rem;
+            justify-content: center;
+            margin-top: 1.5rem;
+        }
+        .btn-poster-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid var(--border);
+            color: var(--on-surface-dim);
+            padding: 0.7rem 1.5rem;
+            border-radius: var(--radius-full);
+            font-size: 0.9rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-poster-action:hover {
+            background: rgba(255,255,255,0.1);
+            color: var(--on-surface);
+        }
+
+        /* ===== 移动端适配 ===== */
+        @media (max-width: 480px) {
+            .container { padding: 1rem 0.85rem; }
+            .question-card { padding: 1.5rem; }
+            .q-text { font-size: 1.05rem; }
+            .option-btn { padding: 1rem; font-size: 0.88rem; }
+            .result-tag { font-size: 2.2rem; }
+            .manifesto-content { padding: 1.5rem; font-size: 0.88rem; }
+            .repeat-block { padding: 1.2rem; font-size: 0.85rem; }
+            .welcome-logo { font-size: 4rem; }
+            .poster-inner { padding: 1.5rem 1.25rem; }
+            .poster-type { font-size: 2rem; }
+            .poster-chart-wrap { width: 220px; height: 220px; }
+            .poster-bottom { flex-direction: column; text-align: center; }
+        }
+
+        /* ===== 滚动条 ===== */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+    </style>
+
+</head>
+
+<body>
+
+<div class="bg-atmosphere"></div>
+
+<div class="container">
+
+    <!-- ========== 欢迎页 ========== -->
+    <div id="screen-welcome" class="screen active welcome">
+        <div class="fpti-badge">
+            <span class="dot"></span>
+            FPTI v2.0
+        </div>
+        <div class="welcome-logo">🧬</div>
+        <h1>FPTI 奋斗躺平人格测试</h1>
+        <p class="subtitle">基于 SBTI 模型的互联网嘴替版测试<br>你到底是卷王还是躺平大师？来，测一测就知道了</p>
+        <div class="tag-cloud">
+            <span class="chip">干就完了</span>
+            <span class="chip">不服就干</span>
+            <span class="chip">不上也得上啊</span>
+            <span class="chip">要不是我就上了</span>
+            <span class="chip">我不上是为了上</span>
+            <span class="chip">爱谁上谁上</span>
+            <span class="chip">我是不想上</span>
+        </div>
+        <button class="btn-primary" onclick="startQuiz()">开始解析 DNA →</button>
+        <div class="welcome-footer">
+            <p>我是本次 SBTI 奋斗躺平人格测试的开发者（不要脸）<br>一名纯粹的文字玩弄者，也可以称呼我：妄想症患者</p>
+        </div>
+    </div>
+
+    <!-- ========== 答题页 ========== -->
+    <div id="screen-quiz" class="screen">
+        <div class="quiz-header">
+            <button class="btn-back" id="btn-prev" onclick="prevQuestion()" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                上一题
+            </button>
+            <div class="quiz-counter"><span id="q-current">1</span> / <span id="q-total">24</span></div>
+        </div>
+        <div class="progress-track">
+            <div class="progress-fill" id="progress"></div>
+        </div>
+        <div class="question-card" id="question-card">
+            <div class="q-badge" id="q-badge">Q1</div>
+            <div class="q-text" id="q-text">题目加载中...</div>
+        </div>
+        <div class="options-grid" id="options"></div>
+    </div>
+
+    <!-- ========== 结果页 ========== -->
+    <div id="screen-result" class="screen">
+        <div class="result-hero">
+            <div class="result-emoji" id="res-emoji">😄</div>
+            <div class="result-type-label">FPTI 人格类型</div>
+            <div class="result-tag" id="res-tag">干就完了</div>
+            <p class="result-desc" id="res-desc"></p>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="radarChart"></canvas>
+        </div>
+
+        <div class="result-actions">
+            <button class="btn-share" onclick="showPoster()">生成分享海报 📸</button>
+            <button class="btn-secondary" onclick="location.reload()">再测一次 🔄</button>
+        </div>
+
+        <!-- 宣言区域 -->
+        <div class="manifesto">
+            <div class="manifesto-title">✦ 开发者手记 ✦</div>
+            <div class="manifesto-content">
+                <p>我是本次 SBTI 奋斗躺平人格测试的开发者（不要脸），一名纯粹的文字玩弄者，也可以称呼我：<span class="accent">妄想症患者</span>，下文简称「忘患者」。先不要脸自居，在此默默感谢<span class="highlight">@Q肉儿串儿</span>提供的思想来源。很多人问我为啥折腾出这么一个测试，实话讲，不是吃醋，没那么复杂——<span class="accent">单纯就是想喝水</span>，没错，就是想喝水。</p>
+                <p>4 月 28 日国安部发布过「奋斗与躺平」深度文章，感兴趣的可以自行去翻看，悄悄说，这波属于藏得很明显的暗广。</p>
+                <p>如今流金谷局势动荡，早已成时代标志性伏笔；我们实实在在身处百年未有之大变局，世界风云波诡云谲，博弈之下生死难料、彼此角力。那边小日子过得"蛮不错"的岛国，再加零蛋岛，不停在边上蹿跳造势；再看 B 站的平台里，无数借着「言语自由讨论」的名头，肆意解构、蹂躏"奋斗"本意的直播层出不穷。</p>
+                <p>而我呢？不过是阴沟里的老鼠、人间凑数的废材、胡思乱想，摆弄文字一无是处的顽猴。仗着多读了几本闲书、灌了几瓶墨水，头脑发热就敢大言不惭、妄自菲薄，许下一些不知天高地厚的虚妄期许。</p>
+                <p>我看得不明白：我不清楚你们在痛苦什么、反抗什么、逃避什么。但看不透归看不透，我偏偏要点破。</p>
+                <p>那普通人该如何自处？试着把心里的「神」请出来。说实话，很多时候我也像个台下小丑，没什么独创的高深论调，不过是转述（他）她人言语，借题抒怀罢了。</p>
+            </div>
+
+            <!-- 重要的事情说三遍 -->
+            <div class="triple-repeat">
+                <div class="repeat-block">
+                    <div class="repeat-label">壹 · 初声</div>
+                    青年同志不必在"内卷还是躺平"的伪命题中作非此即彼的选择，而应立足自身实际寻找机会，以自己的节奏脚踏实地地做好每一件事。从科研一线的年轻学者，到扎根基层的青年干部；从投身乡村振兴的返乡创业者，到日夜奔波的新就业群体，他们在各自的岗位上挥洒汗水、发光发热，用奋斗定义青春，用担当创造价值。无数青年用行动证明，人生的精彩只能靠实干书写。
+                </div>
+                <div class="repeat-block">
+                    <div class="repeat-label">贰 · 回响</div>
+                    青年同志不必在"内卷还是躺平"的伪命题中作非此即彼的选择，而应立足自身实际寻找机会，以自己的节奏脚踏实地地做好每一件事。从科研一线的年轻学者，到扎根基层的青年干部；从投身乡村振兴的返乡创业者，到日夜奔波的新就业群体，他们在各自的岗位上挥洒汗水、发光发热，用奋斗定义青春，用担当创造价值。无数青年用行动证明，人生的精彩只能靠实干书写。
+                </div>
+                <div class="repeat-block">
+                    <div class="repeat-label">叁 · 铭记</div>
+                    青年同志不必在"内卷还是躺平"的伪命题中作非此即彼的选择，而应立足自身实际寻找机会，以自己的节奏脚踏实地地做好每一件事。从科研一线的年轻学者，到扎根基层的青年干部；从投身乡村振兴的返乡创业者，到日夜奔波的新就业群体，他们在各自的岗位上挥洒汗水、发光发热，用奋斗定义青春，用担当创造价值。无数青年用行动证明，人生的精彩只能靠实干书写。
+                </div>
+            </div>
+
+            <div class="manifesto-closing">
+                <div class="festival">🎉 正值五四青年节，祝所有同志节日快乐。</div>
+                <div class="thanks">也感谢每一位愿意入局、参与我这场不切实际脑洞创作的朋友。</div>
+                <div class="motto">
+                    请记住：<br>
+                    没有到不了的远方，<br>
+                    没有完成不了的目标，<br>
+                    没有承载不起的使命，<br>
+                    唯有坚守不渝的信仰！
+                </div>
+                <div class="author">By 😄 叶叶不想讲话</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 分享海报页 ========== -->
+    <div id="screen-poster" class="screen poster-page">
+        <div class="poster-wrapper">
+            <div class="poster-inner">
+                <div class="poster-header">
+                    <div class="poster-logo">
+                        <div class="poster-logo-icon">🧬</div>
+                        <div class="poster-logo-text">FPTI</div>
+                    </div>
+                    <div class="poster-version">v2.0 · 奋斗躺平人格测试</div>
+                </div>
+
+                <div class="poster-hero">
+                    <div class="poster-emoji" id="poster-emoji">😄</div>
+                    <div class="poster-type" id="poster-tag">干就完了</div>
+                    <div class="poster-desc" id="poster-desc"></div>
+                </div>
+
+                <div class="poster-chart-area">
+                    <div class="poster-chart-wrap">
+                        <canvas id="posterRadar"></canvas>
+                    </div>
+                </div>
+
+                <div class="poster-divider"></div>
+
+                <div class="poster-bottom">
+                    <div class="poster-qr-section">
+                        <div class="poster-qr-box" id="poster-qr"></div>
+                        <div class="poster-qr-text">扫码测测你的人格</div>
+                    </div>
+                    <div class="poster-quote">
+                        <strong>「</strong>青年同志不必在"内卷还是躺平"的伪命题中作非此即彼的选择，而应立足自身实际寻找机会，以自己的节奏脚踏实地地做好每一件事。<strong>」</strong>
+                    </div>
+                </div>
+
+                <div class="poster-footer">
+                    <div class="poster-footer-text">By 😄 叶叶不想讲话</div>
+                    <div class="poster-footer-text">FPTI · SBTI 奋斗躺平人格测试</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="poster-actions">
+            <button class="btn-poster-action" onclick="backToResult()">← 返回结果</button>
+            <button class="btn-poster-action" onclick="location.reload()">🔄 再测一次</button>
+        </div>
+    </div>
+
+    <!-- ========== 分享页（保留） ========== -->
+    <div id="screen-share" class="screen share-page">
+        <div class="fpti-badge">
+            <span class="dot"></span>
+            FPTI 人格测试
+        </div>
+        <div style="font-size: 3.5rem; margin: 1.5rem 0;" id="share-emoji">😄</div>
+        <div class="share-card">
+            <div style="font-size: 0.8rem; color: var(--on-surface-dim); letter-spacing: 0.1em;">我的 FPTI 人格类型</div>
+            <div class="share-result-type" id="share-tag">干就完了</div>
+            <div class="share-result-desc" id="share-desc"></div>
+            <div class="qr-area">
+                <div class="qr-wrapper" id="qr-code"></div>
+                <div class="qr-hint">👆 扫码参与 FPTI 奋斗躺平人格测试</div>
+            </div>
+        </div>
+
+        <button class="btn-back-result" onclick="backToResult()">← 返回结果页</button>
+
+        <!-- 分享页也包含宣言 -->
+        <div class="share-manifesto">
+            <div class="manifesto-title">✦ 开发者手记 ✦</div>
+            <div class="manifesto-content">
+                <p>我是本次 SBTI 奋斗躺平人格测试的开发者（不要脸），一名纯粹的文字玩弄者，也可以称呼我：<span class="accent">妄想症患者</span>，下文简称「忘患者」。先不要脸自居，在此默默感谢<span class="highlight">@Q肉儿串儿</span>提供的思想来源。很多人问我为啥折腾出这么一个测试，实话讲，不是吃醋，没那么复杂——<span class="accent">单纯就是想喝水</span>，没错，就是想喝水。</p>
+                <p>4 月 28 日国安部发布过「奋斗与躺平」深度文章，感兴趣的可以自行去翻看，悄悄说，这波属于藏得很明显的暗广。</p>
+                <p>如今流金谷局势动荡，早已成时代标志性伏笔；我们实实在在身处百年未有之大变局，世界风云波诡云谲，博弈之下生死难料、彼此角力。那边小日子过得"蛮不错"的岛国，再加零蛋岛，不停在边上蹿跳造势；再看 B 站的平台里，无数借着「言语自由讨论」的名头，肆意解构、蹂躏"奋斗"本意的直播层出不穷。</p>
+                <p>而我呢？不过是阴沟里的老鼠、人间凑数的废材、胡思乱想，摆弄文字一无是处的顽猴。仗着多读了几本闲书、灌了几瓶墨水，头脑发热就敢大言不惭、妄自菲薄，许下一些不知天高地厚的虚妄期许。</p>
+                <p>我看得不明白：我不清楚你们在痛苦什么、反抗什么、逃避什么。但看不透归看不透，我偏偏要点破。</p>
+                <p>那普通人该如何自处？试着把心里的「神」请出来。说实话，很多时候我也像个台下小丑，没什么独创的高深论调，不过是转述（他）她人言语，借题抒怀罢了。</p>
+            </div>
+
+            <div class="triple-repeat">
+                <div class="repeat-block">
+                    <div class="repeat-label">壹 · 初声</div>
+                    青年同志不必在"内卷还是躺平"的伪命题中作非此即彼的选择，而应立足自身实际寻找机会，以自己的节奏脚踏实地地做好每一件事。从科研一线的年轻学者，到扎根基层的青年干部；从投身乡村振兴的返乡创业者，到日夜奔波的新就业群体，他们在各自的岗位上挥洒汗水、发光发热，用奋斗定义青春，用担当创造价值。无数青年用行动证明，人生的精彩只能靠实干书写。
+                </div>
+                <div class="repeat-block">
+                    <div class="repeat-label">贰 · 回响</div>
+                    青年同志不必在"内卷还是躺平"的伪命题中作非此即彼的选择，而应立足自身实际寻找机会，以自己的节奏脚踏实地地做好每一件事。从科研一线的年轻学者，到扎根基层的青年干部；从投身乡村振兴的返乡创业者，到日夜奔波的新就业群体，他们在各自的岗位上挥洒汗水、发光发热，用奋斗定义青春，用担当创造价值。无数青年用行动证明，人生的精彩只能靠实干书写。
+                </div>
+                <div class="repeat-block">
+                    <div class="repeat-label">叁 · 铭记</div>
+                    青年同志不必在"内卷还是躺平"的伪命题中作非此即彼的选择，而应立足自身实际寻找机会，以自己的节奏脚踏实地地做好每一件事。从科研一线的年轻学者，到扎根基层的青年干部；从投身乡村振兴的返乡创业者，到日夜奔波的新就业群体，他们在各自的岗位上挥洒汗水、发光发热，用奋斗定义青春，用担当创造价值。无数青年用行动证明，人生的精彩只能靠实干书写。
+                </div>
+            </div>
+
+            <div class="manifesto-closing">
+                <div class="festival">🎉 正值五四青年节，祝所有同志节日快乐。</div>
+                <div class="thanks">也感谢每一位愿意入局、参与我这场不切实际脑洞创作的朋友。</div>
+                <div class="motto">
+                    请记住：<br>
+                    没有到不了的远方，<br>
+                    没有完成不了的目标，<br>
+                    没有承载不起的使命，<br>
+                    唯有坚守不渝的信仰！
+                </div>
+                <div class="author">By 😄 叶叶不想讲话</div>
+            </div>
+        </div>
+    </div>
+
+
+</div>
+
+
+<script>
+// ===== 题库数据 =====
+const questions = [
+    {
+        q: "周五下午五点五十八，你正在收拾包准备跑路，领导突然在大群里甩了个压缩包：'今晚所有人留下来，明早九点我要看到成果'",
+        options: [
+            { t: "秒回「收到！保证完成！」，然后默默打开外卖软件点了份熬夜套餐——毕竟干饭不能停", tag: "干就完了" },
+            { t: "对着屏幕翻了个360度白眼，打字「收到」，然后继续收拾包——五点五十九了，谁也别拦我", tag: "不上也得上啊" },
+            { t: "先装死15分钟，看哪个卷王先接锅，没人冒泡我再慢悠悠说一句「好的领导」", tag: "我不上是为了上" },
+            { t: "已读不回，继续带薪拉屎，反正法不责众，先蹲为敬", tag: "爱谁上谁上" }
+        ]
+    },
+    {
+        q: "领导把你叫进办公室，关上门，语重心长：「好好干，这个项目成了，明年主管的位置就是你的」",
+        options: [
+            { t: "内心OS：这饼都快长毛了。嘴上：「谢谢领导信任，我一定全力以赴！」（已经开始改简历了）", tag: "我不上是为了上" },
+            { t: "直接掏出手机录音：「领导您再重复一遍，我记一下重点」", tag: "不服就干" },
+            { t: "「好的领导！」然后转身出来跟同事吐槽：这饼画得比我脸都大", tag: "不上也得上啊" },
+            { t: "「领导您放心！」——然后继续摸鱼，反正画饼又不收税", tag: "爱谁上谁上" }
+        ]
+    },
+    {
+        q: "你最终还是答应了周末加班，事后回想，最真实的原因是",
+        options: [
+            { t: "不加班扣全勤，蚊子再小也是肉，我穷我有理", tag: "不上也得上啊" },
+            { t: "这个项目能写简历，对我下个月跳槽涨薪有用——打工人的每一步都是棋", tag: "我不上是为了上" },
+            { t: "没办法，谁叫我穷呢，马尼马尼我爱马尼，干就完了", tag: "干就完了" },
+            { t: "其实每次说完「好的」就想抽自己，但下次还是会说「好的」", tag: "要不是我就上了" }
+        ]
+    },
+    {
+        q: "同事凑过来：「我今天约了对象看电影，这个报表你帮我做一下呗，明天给领导就行」",
+        options: [
+            { t: "「OK啊」——内心：你对象重要还是我重要？（答案是：你对象）", tag: "干就完了" },
+            { t: "「OK一换一啊，上次我帮你带的咖啡你还没请回来呢」", tag: "不上也得上啊" },
+            { t: "「OK，下次你帮我」——已经默默记在小本本上了，人情债最贵", tag: "我不上是为了上" },
+            { t: "「不好意思啊我手头也有活」——其实正在刷手机，但帮忙是不可能帮忙的", tag: "我是不想上" }
+        ]
+    },
+    {
+        q: "公司宣布实行「自愿加班」制度，HR的原话是：「加班时长和年终奖直接挂钩哦，大家自愿哈～」",
+        options: [
+            { t: "你好，我叫牛马，牛马的牛，牛马的马，请多关照", tag: "干就完了" },
+            { t: "你好，我在装牛马，演技堪比奥斯卡，但内心已经骂了八百遍", tag: "不上也得上啊" },
+            { t: "你好，我不得不装牛马，因为房租不会自己付，花呗不会自己还", tag: "要不是我就上了" },
+            { t: "你好，你是牛马，我先下班了，拜拜了您嘞", tag: "我是不想上" }
+        ]
+    },
+    {
+        q: "你辛辛苦苦做了一个月的方案，被领导改得面目全非，最后署了他的名字发给了大老板",
+        options: [
+            { t: "直接在工作群里@领导：「领导，这个方案我有个想法想跟您聊聊」——阴阳怪气版", tag: "不服就干" },
+            { t: "这次认栽，下次老子先藏一份底稿，防人之心不可无", tag: "不上也得上啊" },
+            { t: "谁叫只有这里有五险一金呢，忍了忍了，打工人不配生气", tag: "要不是我就上了" },
+            { t: "无所吊位，马尼照发，活着就行，方案算个屁", tag: "爱谁上谁上" }
+        ]
+    },
+    {
+        q: "下班前最后一分钟，领导走到你工位：「小王等一下，有个急事跟你说」",
+        options: [
+            { t: "立刻放下包：「好的领导！什么事？」——打工人的条件反射", tag: "干就完了" },
+            { t: "内心：完了完了又要熬夜。嘴上：「来了来了」——然后默默把包放回去", tag: "不上也得上啊" },
+            { t: "一边拎包一边说：「领导我下班了，有什么事咱们明天说？」——边界感拉满", tag: "不服就干" },
+            { t: "假装没听见，以百米冲刺的速度冲出公司大门——只要我跑得够快，加班就追不上我", tag: "爱谁上谁上" }
+        ]
+    },
+    {
+        q: "公司要选一个人去外地参加为期一周的「企业文化培训」，领导目光扫过全场",
+        options: [
+            { t: "立刻举手：「领导我去！正好出去旅游一圈，住宿费报销那种」", tag: "干就完了" },
+            { t: "低下头疯狂抠手指，心里默念：别点我别点我别点我别点我", tag: "我是不想上" },
+            { t: "要实在没人去的话……那我就去吧（内心：千万别没人去千万别没人去）", tag: "不上也得上啊" },
+            { t: "立刻推荐旁边的实习生：「领导，小张刚毕业，正好需要锻炼锻炼！」——祸水东引", tag: "我不上是为了上" }
+        ]
+    },
+    {
+        q: "公司裁员，你是部门能力最强的，但领导把能力最差的关系户留下了，把你裁了",
+        options: [
+            { t: "劳动仲裁走起，N+2少一分都不行，打工人也要有打工人的尊严", tag: "不服就干" },
+            { t: "下一个更好，此处不留爷自有留爷处，简历已经投了八家了", tag: "干就完了" },
+            { t: "为了背调忍了，走之前把所有文件备份了——做人留一线，日后好相见", tag: "要不是我就上了" },
+            { t: "走就走呗，反正早就不想干了，赔偿金到手先躺一个月再说", tag: "我是不想上" }
+        ]
+    },
+    {
+        q: "领导在群里@你：「小王，我有个快递在楼下，你顺便帮我拿上来，再帮我买杯冰美式，少冰不加糖」",
+        options: [
+            { t: "「好的领导！马上就去！」——然后一路小跑，毕竟领导的事就是我的事（不是）", tag: "干就完了" },
+            { t: "翻了个白眼，慢悠悠站起来：「行吧行吧」——内心已经骂了一万遍", tag: "不上也得上啊" },
+            { t: "「领导我现在正在赶方案走不开，要不您让别人帮忙拿一下？」——婉拒的艺术", tag: "我是不想上" },
+            { t: "快递拿了，咖啡「忘了」买——选择性失忆，打工人必备技能", tag: "爱谁上谁上" }
+        ]
+    },
+    {
+        q: "你发现你的下属比你能力强，而且半年内很可能取代你的位置",
+        options: [
+            { t: "处处给他穿小鞋，核心项目不让他碰——不是我心眼小，是我也有房贷要还", tag: "我不上是为了上" },
+            { t: "好好培养他，然后主动申请调到其他部门争取晋升——打不过就加入，加入不了就换赛道", tag: "干就完了" },
+            { t: "假装什么都不知道，混一天是一天，等被裁了拿赔偿走人——躺平也是一种策略", tag: "爱谁上谁上" },
+            { t: "主动让贤辞职，去找更适合自己的机会——不是认输，是战略性撤退", tag: "我是不想上" }
+        ]
+    },
+    {
+        q: "部门评年度优秀员工，奖金5000块，领导让大家匿名投票",
+        options: [
+            { t: "毫不犹豫投自己，反正匿名，不投白不投", tag: "不服就干" },
+            { t: "投领导平时最偏爱的那个同事，顺便给领导发微信表忠心——人情世故满分", tag: "我不上是为了上" },
+            { t: "随便投一个，反正轮不到我，投谁都一样——咸鱼不配拥有5000块", tag: "爱谁上谁上" },
+            { t: "弃权，谁爱当谁当，5000块还不够我买个皮肤——格局打开", tag: "我是不想上" }
+        ]
+    },
+    {
+        q: "凌晨两点，朋友发来微信：「出来喝酒，我失恋了」",
+        options: [
+            { t: "地址发我，十分钟到！顺便带点烧烤和啤酒——兄弟的事就是我的事", tag: "干就完了" },
+            { t: "唉……行吧行吧，我穿个衣服就出门（内心：我真的好困好困好困）", tag: "不上也得上啊" },
+            { t: "要不是我手机没静音，我才不接这个电话——但既然接了，那就去吧", tag: "要不是我就上了" },
+            { t: "直接关机，明天再说，失恋哪有睡觉重要——我的同情心只在工作时间营业", tag: "我是不想上" }
+        ]
+    },
+    {
+        q: "朋友激情安利你去爬泰山：「这辈子一定要去看一次日出！不去后悔一辈子！」",
+        options: [
+            { t: "现在订票！今晚就出发！谁怂谁孙子！——说走就走的旅行，主打一个冲动", tag: "不服就干" },
+            { t: "行吧行吧，提前说好我不背行李不早起——去了就是去了，别指望我出力", tag: "不上也得上啊" },
+            { t: "要不是我上周刚扭了脚，高低跟你们去——借口储备充足，随时待命", tag: "要不是我就上了" },
+            { t: "不了不了，我在家刷别人爬泰山的视频更快乐——云旅游，零成本高体验", tag: "我是不想上" }
+        ]
+    },
+    {
+        q: "你平时朋友圈最爱发「躺平万岁」「内卷退散」，但现实中看到同事偷偷加班，你的第一反应是",
+        options: [
+            { t: "你加任你加，清风拂山岗——真·佛系，不是装的", tag: "我是不想上" },
+            { t: "哎呦喂加加加棒棒棒（然后默默打开了电脑）——嘴上躺平，身体诚实", tag: "要不是我就上了" },
+            { t: "加班谁不会啊！今天努力干活，明天老板八个嫩模——卷就完了！", tag: "干就完了" },
+            { t: "OK啊，我也在家（打开手机偷偷刷招聘软件）——此躺非彼躺，我在下一盘大棋", tag: "我不上是为了上" }
+        ]
+    },
+    {
+        q: "过年家庭聚会，七大姑八大姨围过来：「工资多少啊？有对象了吗？什么时候结婚啊？买房了吗？」",
+        options: [
+            { t: "「工资不高也就够养活自己，对象没有结婚随缘，您要是有合适的给我介绍一个，要求不高年薪百万就行」——反向催婚", tag: "不服就干" },
+            { t: "「还行还行快了快了」然后低头疯狂刷手机——标准答案，永不过时", tag: "不上也得上啊" },
+            { t: "要不是我妈在旁边瞪我，我早就怼得她们集体退群——忍一时风平浪静，退一步越想越气", tag: "要不是我就上了" },
+            { t: "「你好借过一下」然后直接去厕所，一待就是半小时——物理隔离，最高级社交策略", tag: "爱谁上谁上" }
+        ]
+    },
+    {
+        q: "你的好朋友通过走关系找到了一份比你好十倍的工作，还在你面前反复炫耀",
+        options: [
+            { t: "真心为他高兴，顺便让他帮你内推他们公司的岗位——敌人的敌人就是朋友，朋友的朋友就是内推", tag: "干就完了" },
+            { t: "表面恭喜，心里酸得要死，暗下决心一定要超过他——嫉妒是第一生产力", tag: "要不是我就上了" },
+            { t: "直接跟他绝交，道不同不相为谋——不是嫉妒，是三观不合（才怪）", tag: "不服就干" },
+            { t: "无所谓，他过得好跟我没关系，我每天吃饱喝足没烦恼就够了——真·通透", tag: "我是不想上" }
+        ]
+    },
+    {
+        q: "微信群里有人发了句极其离谱的言论，还一副「众人皆醉我独醒」的架势",
+        options: [
+            { t: "直接开怼，今天必须给他上一课——键盘侠克星，互联网正义使者", tag: "不服就干" },
+            { t: "发了个「👍」然后默默退群——惹不起我还躲不起吗", tag: "干就完了" },
+            { t: "要不是我怕被群主踢，我早就骂得他怀疑人生——内心弹幕已经刷了八百条", tag: "要不是我就上了" },
+            { t: "划走划走，跟傻子吵架浪费我生命——我的时间很贵的（虽然也没在干什么正事）", tag: "我是不想上" }
+        ]
+    },
+    {
+        q: "地铁上一个大妈拍你肩膀：「年轻人，给我让个座呗，我年纪大了」",
+        options: [
+            { t: "「好的您坐」——内心：其实我也站了一整天了，但算了", tag: "干就完了" },
+            { t: "翻个白眼不情愿地站起来——让是让了，但我的态度必须让你知道我不爽", tag: "不上也得上啊" },
+            { t: "要不是我今天确实不累，我才不让——让座全看心情，道德绑架对我无效", tag: "要不是我就上了" },
+            { t: "「不好意思我身体不太舒服」然后低头继续刷手机——我的膝盖我做主", tag: "我是不想上" }
+        ]
+    },
+    {
+        q: "同学聚会，发现当年成绩比你差很多的同学现在都比你有钱有地位，饭桌上他们聊的都是你听不懂的投资和项目",
+        options: [
+            { t: "暗下决心，接下来一年必须拼命干，争取超过他们——知耻而后勇", tag: "不服就干" },
+            { t: "有点自卑，找个借口提前溜了——回家路上点了杯奶茶安慰自己", tag: "不上也得上啊" },
+            { t: "要不是我当年选错了专业/没考研/没出国，我肯定比他们混得好——如果论冠军", tag: "要不是我就上了" },
+            { t: "他们有钱是他们的事，我每天吃饱喝足没烦恼就够了——阿Q精神传承人", tag: "我是不想上" }
+        ]
+    },
+    {
+        q: "朋友借了你100块钱，说「明天还你」，然后就再也没提过这事",
+        options: [
+            { t: "直接发微信：「你上次借我的100块还没还呢」——亲兄弟明算账", tag: "不服就干" },
+            { t: "下次他再借钱就说：「我最近也没钱，你上次借我的100还没还呢」——以毒攻毒", tag: "我不上是为了上" },
+            { t: "要不是我也穷得快吃不起饭了，我才不好意思开口要——社恐的悲哀", tag: "不上也得上啊" },
+            { t: "算了算了100块而已，认清一个人值了——用100块买了个识人术，血赚", tag: "我是不想上" }
+        ]
+    },
+    {
+        q: "周末在家刚躺下准备追剧，老板发来消息：「在吗？有个想法和你聊聊」",
+        options: [
+            { t: "秒回：「在的领导，您请讲！」——条件反射，已经改不掉了", tag: "干就完了" },
+            { t: "内心崩溃，回复：「好的领导稍等」然后花10分钟做心理建设才敢点开", tag: "不上也得上啊" },
+            { t: "假装信号不好，两小时后再回：「领导不好意思刚看到消息」——拖延战术", tag: "我不上是为了上" },
+            { t: "直接把手机扔一边，睡个回笼觉——周末是我的，谁也别想抢", tag: "我是不想上" }
+        ]
+    },
+    {
+        q: "公司团建要去爬山，还要搞什么「团队凝聚力拓展训练」，HR说「全员参加，不许请假」",
+        options: [
+            { t: "冲在最前面帮领导背包，全程当气氛组组长——职场生存法则第一条：让领导看到你", tag: "干就完了" },
+            { t: "跟在队伍最后面，主打一个陪伴，能少走一步是一步——人在心不在", tag: "不上也得上啊" },
+            { t: "提前找好借口：家里猫要生了/奶奶住院了/自己发烧了——请假理由储备库永远满员", tag: "我不上是为了上" },
+            { t: "全程低头玩手机，拍照只拍自己，分组活动永远当最后那个——存在感为零，快乐满分", tag: "爱谁上谁上" }
+        ]
+    },
+    {
+        q: "年底绩效考核，领导让你给自己写评语",
+        options: [
+            { t: "写了5000字，连「上厕所」都包装成「高效时间管理」——PPT造车，评语造神", tag: "不服就干" },
+            { t: "中规中矩，把去年的复制粘贴改改日期——经典永流传", tag: "不上也得上啊" },
+            { t: "写得极其谦虚，把功劳都归给领导和团队——低调做人，高调做事（反向版）", tag: "我不上是为了上" },
+            { t: "只写了两个字：「还行」——爱咋咋地，我的才华不需要用文字证明（其实是懒得写）", tag: "我是不想上" }
+        ]
+    }
+];
+
+// ===== 标签配置 =====
+const tagsConfig = {
+    "干就完了": { emoji: "😄", color: "#FF5722", desc: "职场特种兵，老板的梦，同事的鬼。你的字典里没有「不行」只有「马上」，卷到飞起还觉得自己不够努力。你是那种加班到凌晨两点还会发朋友圈说「今天效率好低」的人。" },
+    "不服就干": { emoji: "🥊", color: "#F44336", desc: "反骨仔中的战斗机，规则就是用来打破的。你不仅卷，还带着刺，谁敢PUA你当场就能怼回去。你是职场里的鲶鱼，有你在谁也别想安安静静地摸鱼。" },
+    "不上也得上啊": { emoji: "😮‍💨", color: "#FFC107", desc: "人间清醒的妥协派，社会的润滑剂。一边吐槽一边干活，嘴上说摆烂身体比谁都诚实。你是那种骂完老板转头继续改方案的人，成年人的体面全靠你撑着。" },
+    "要不是我就上了": { emoji: "🤷", color: "#9C27B0", desc: "被动卷王，努力充满了「不得已」。你的口头禅是「要不是……我就……」，给自己留足了退路。如果环境允许，你其实很想躺，但现实不允许你躺。" },
+    "我不上是为了上": { emoji: "🧠", color: "#2196F3", desc: "心机卷王（褒义），在下一盘很大的棋。你的每一步退让都是算计好的，现在的「不上」是为了将来更大的「上」。你是那种表面躺平暗地里疯狂充电的人。" },
+    "爱谁上谁上": { emoji: "🛋️", color: "#4CAF50", desc: "佛系摆烂大师，只在乎今天的奶茶甜不甜。你的座右铭是「只要心态好哪里都是巴厘岛」，别人卷生卷死你在旁边吃瓜看戏，活得比谁都通透。" },
+    "我是不想上": { emoji: "😴", color: "#607D8B", desc: "彻底躺平学家，已经达到了「无欲则刚」的境界。你不是懒，你是在进行光合作用。别人问你有什么梦想，你说「活着就行」——这不是丧，这是哲学。" }
+};
+
+// ===== 状态管理 =====
+let currentQ = 0;
+let answers = [];
+let scores = {};
+Object.keys(tagsConfig).forEach(k => scores[k] = 0);
+let shuffledQuestions = [];
+let shuffledOptionsCache = [];
+let radarChartInstance = null;
+let posterRadarInstance = null;
+
+// ===== 工具函数 =====
+function shuffle(array) {
+    const arr = [...array];
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+function switchScreen(hideId, showId) {
+    document.getElementById(hideId).classList.remove('active');
+    document.getElementById(hideId).style.display = 'none';
+    document.getElementById(showId).style.display = 'block';
+    void document.getElementById(showId).offsetWidth;
+    document.getElementById(showId).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ===== 开始测试 =====
+function startQuiz() {
+    shuffledQuestions = shuffle([...questions]);
+    shuffledOptionsCache = shuffledQuestions.map(q => shuffle([...q.options]));
+    currentQ = 0;
+    answers = [];
+    Object.keys(tagsConfig).forEach(k => scores[k] = 0);
+    radarChartInstance = null;
+    posterRadarInstance = null;
+    switchScreen('screen-welcome', 'screen-quiz');
+    renderQuestion();
+}
+
+// ===== 渲染题目 =====
+function renderQuestion() {
+    const q = shuffledQuestions[currentQ];
+    const total = shuffledQuestions.length;
+
+    document.getElementById('q-current').textContent = currentQ + 1;
+    document.getElementById('q-total').textContent = total;
+    document.getElementById('q-badge').textContent = `Q${currentQ + 1}`;
+    document.getElementById('q-text').textContent = q.q;
+    document.getElementById('progress').style.width = `${(currentQ / total) * 100}%`;
+
+    document.getElementById('btn-prev').disabled = (currentQ === 0);
+
+    const optsDiv = document.getElementById('options');
+    optsDiv.innerHTML = '';
+    const opts = shuffledOptionsCache[currentQ];
+    opts.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerHTML = `<div class="opt-letter">${String.fromCharCode(65 + idx)}</div><div>${opt.t}</div>`;
+        btn.onclick = () => handleAnswer(opt.tag);
+        optsDiv.appendChild(btn);
+    });
+
+    const card = document.getElementById('question-card');
+    card.style.animation = 'none';
+    void card.offsetWidth;
+    card.style.animation = 'slideInRight 0.4s ease';
+}
+
+// ===== 选择答案 =====
+function handleAnswer(tag) {
+    if (answers[currentQ]) {
+        scores[answers[currentQ]]--;
+    }
+    answers[currentQ] = tag;
+    scores[tag]++;
+
+    currentQ++;
+    if (currentQ < shuffledQuestions.length) {
+        renderQuestion();
+    } else {
+        showResult();
+    }
+}
+
+// ===== 上一题 =====
+function prevQuestion() {
+    if (currentQ > 0) {
+        currentQ--;
+        renderQuestion();
+    }
+}
+
+// ===== 显示结果 =====
+function showResult() {
+    document.getElementById('progress').style.width = '100%';
+
+    let maxTag = Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
+    const config = tagsConfig[maxTag];
+
+    document.getElementById('res-emoji').textContent = config.emoji;
+    document.getElementById('res-tag').textContent = maxTag;
+    document.getElementById('res-tag').style.color = config.color;
+    document.getElementById('res-desc').textContent = config.desc;
+
+    switchScreen('screen-quiz', 'screen-result');
+
+    setTimeout(() => {
+        const ctx = document.getElementById('radarChart').getContext('2d');
+        if (radarChartInstance) radarChartInstance.destroy();
+        radarChartInstance = new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: Object.keys(tagsConfig),
+                datasets: [{
+                    label: 'FPTI 指数',
+                    data: Object.values(scores),
+                    backgroundColor: 'rgba(138, 43, 226, 0.15)',
+                    borderColor: '#8b5cf6',
+                    pointBackgroundColor: '#fff',
+                    pointBorderColor: '#8b5cf6',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        suggestedMin: 0,
+                        suggestedMax: Math.max(...Object.values(scores), 3) + 1,
+                        grid: { color: 'rgba(255,255,255,0.06)' },
+                        angleLines: { color: 'rgba(255,255,255,0.06)' },
+                        pointLabels: {
+                            color: '#8888a0',
+                            font: { size: 11, family: "'Noto Sans SC', sans-serif" }
+                        },
+                        ticks: { display: false }
+                    }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+    }, 300);
+}
+
+// ===== 分享海报 =====
+function showPoster() {
+    const maxTag = Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
+    const config = tagsConfig[maxTag];
+
+    document.getElementById('poster-emoji').textContent = config.emoji;
+    document.getElementById('poster-tag').textContent = maxTag;
+    document.getElementById('poster-tag').style.color = config.color;
+    document.getElementById('poster-desc').textContent = config.desc;
+
+    switchScreen('screen-result', 'screen-poster');
+
+    // 海报雷达图
+    setTimeout(() => {
+        const ctx = document.getElementById('posterRadar').getContext('2d');
+        if (posterRadarInstance) posterRadarInstance.destroy();
+        posterRadarInstance = new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: Object.keys(tagsConfig),
+                datasets: [{
+                    data: Object.values(scores),
+                    backgroundColor: 'rgba(138, 43, 226, 0.2)',
+                    borderColor: '#a855f7',
+                    pointBackgroundColor: '#fff',
+                    pointBorderColor: '#a855f7',
+                    pointBorderWidth: 2,
+                    pointRadius: 3,
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    r: {
+                        suggestedMin: 0,
+                        suggestedMax: Math.max(...Object.values(scores), 3) + 1,
+                        grid: { color: 'rgba(255,255,255,0.08)' },
+                        angleLines: { color: 'rgba(255,255,255,0.08)' },
+                        pointLabels: {
+                            color: 'rgba(255,255,255,0.5)',
+                            font: { size: 9, family: "'Noto Sans SC', sans-serif" }
+                        },
+                        ticks: { display: false },
+                        backdropColor: 'transparent'
+                    }
+                },
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        // 海报二维码
+        const qrEl = document.getElementById('poster-qr');
+        qrEl.innerHTML = '';
+        const pageUrl = window.location.href.split('#')[0];
+        new QRCode(qrEl, {
+            text: pageUrl,
+            width: 120,
+            height: 120,
+            colorDark: "#1a1a2e",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.M
+        });
+    }, 300);
+}
+
+// ===== 分享页（保留） =====
+function showShare() {
+    const maxTag = Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
+    const config = tagsConfig[maxTag];
+
+    document.getElementById('share-emoji').textContent = config.emoji;
+    document.getElementById('share-tag').textContent = maxTag;
+    document.getElementById('share-tag').style.color = config.color;
+    document.getElementById('share-desc').textContent = config.desc;
+
+    switchScreen('screen-result', 'screen-share');
+
+    setTimeout(() => {
+        const qrEl = document.getElementById('qr-code');
+        qrEl.innerHTML = '';
+        const pageUrl = window.location.href.split('#')[0];
+        new QRCode(qrEl, {
+            text: pageUrl,
+            width: 180,
+            height: 180,
+            colorDark: "#1a1a2e",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.M
+        });
+    }, 200);
+}
+
+function backToResult() {
+    switchScreen('screen-poster', 'screen-result');
+}
+</script>
+
+</body>
+</html>
