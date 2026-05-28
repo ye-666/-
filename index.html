@@ -1,0 +1,2190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>空纸 · 四季长情</title>
+    <style>
+        /* [1] Reset & Base */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "SimSun", "Songti SC", serif;
+            background-color: #F5F0E8;
+            min-height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            overflow: hidden; touch-action: manipulation;
+            transition: background-color 8s ease-in-out;
+        }
+        body.dark-mode {
+            background-color: #1a1a2e !important;
+        }
+        body.dark-mode .date-text { color: rgba(255,255,255,0.35); }
+        body.dark-mode .menu-btn { color: rgba(255,255,255,0.25); }
+        body.dark-mode .menu-panel { background: rgba(30,30,50,0.95); }
+        body.dark-mode .menu-item { color: #aaa; }
+        body.dark-mode .menu-item:hover { background: rgba(255,255,255,0.05); color: #ddd; }
+        body.dark-mode .paper {
+            background-color: rgba(30,30,50,0.4);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2), inset 0 0 20px rgba(255,255,255,0.03);
+        }
+        body.dark-mode .paper.write-mode {
+            background-color: rgba(30,30,50,0.6);
+        }
+        body.dark-mode .text-container { color: #ccc; }
+        body.dark-mode .text-container.rare { color: #a78bfa; text-shadow: 0 0 10px rgba(167,139,250,0.2); }
+        body.dark-mode .text-container.user-written { color: #9a8a7a; }
+        body.dark-mode .question { color: #999; }
+        body.dark-mode .btn { border-color: rgba(255,255,255,0.2); color: #aaa; }
+        body.dark-mode .btn:hover { border-color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.03); }
+        body.dark-mode .btn.selected { border-color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.05); }
+        body.dark-mode .write-input { color: #aaa; border-bottom-color: rgba(255,255,255,0.1); }
+        body.dark-mode .write-input::placeholder { color: rgba(255,255,255,0.15); }
+        body.dark-mode .write-hint { color: rgba(255,255,255,0.15); }
+        body.dark-mode .hint, body.dark-mode .comfort-text { color: rgba(255,255,255,0.2); }
+        body.dark-mode .daily-word { color: rgba(255,255,255,0.04); }
+        body.dark-mode .daily-badge { color: rgba(167,139,250,0.5); }
+        body.dark-mode .mood-option { opacity: 0.5; }
+        body.dark-mode .mood-option:hover, body.dark-mode .mood-option.selected { opacity: 1; }
+        body.dark-mode .overlay-content { background-color: #1a1a2e; color: #ccc; }
+        body.dark-mode .overlay-list li { border-bottom-color: rgba(255,255,255,0.06); }
+        body.dark-mode .echo-input { background: transparent; border-color: rgba(255,255,255,0.15); color: #aaa; }
+        body.dark-mode .echo-submit { background: rgba(167,139,250,0.15); color: #a78bfa; }
+        body.dark-mode .echo-text { color: #888; }
+        body.dark-mode .echo-meta { color: rgba(255,255,255,0.2); }
+        body.dark-mode .stat-value { color: #a78bfa; }
+        body.dark-mode .stat-label { color: rgba(255,255,255,0.3); }
+        body.dark-mode .calendar-day { color: rgba(255,255,255,0.3); }
+        body.dark-mode .calendar-day.visited { background: rgba(167,139,250,0.2); color: #a78bfa; }
+        body.dark-mode .calendar-day.today { border-color: rgba(167,139,250,0.4); }
+        body.dark-mode .calendar-weekday { color: rgba(255,255,255,0.2); }
+        body.dark-mode .streak-count { color: #a78bfa; }
+        body.dark-mode .sound-btn { color: rgba(255,255,255,0.25); }
+        body.dark-mode .onboarding-hint { color: rgba(255,255,255,0.2); }
+        body.dark-mode .achievement-badge { color: #ff8a8a; }
+
+        .spring { background-color: #f5f5eb !important; }
+        .summer { background-color: #faf9f2 !important; }
+        .autumn { background-color: #f5edd6 !important; }
+        .winter { background-color: #edf2f5 !important; }
+        body.dark-mode.spring { background-color: #1a1a28 !important; }
+        body.dark-mode.summer { background-color: #1a1a26 !important; }
+        body.dark-mode.autumn { background-color: #1e1a14 !important; }
+        body.dark-mode.winter { background-color: #141a22 !important; }
+
+        /* [2] Particle Canvas */
+        #particleCanvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 1;
+        }
+
+        /* [3] Date Text */
+        .date-text {
+            position: fixed; top: 20px; left: 20px;
+            font-size: 13px; color: rgba(0,0,0,0.4);
+            font-family: "SimSun", serif; z-index: 10;
+            line-height: 1.7; transition: opacity 1s; opacity: 0.9; text-align: left;
+        }
+        .festival-tag {
+            display: inline-block; margin-left: 6px; padding: 1px 5px;
+            background: rgba(139,92,246,0.1); color: #8B5CF6;
+            border-radius: 2px; font-size: 11px;
+        }
+
+        /* [4] Menu */
+        .menu-btn {
+            position: fixed; top: 20px; right: 20px; z-index: 20;
+            width: 36px; height: 36px; display: flex; align-items: center;
+            justify-content: center; font-size: 20px; letter-spacing: 2px;
+            color: rgba(0,0,0,0.25); cursor: pointer;
+            transition: all 0.3s; border-radius: 50%;
+        }
+        .menu-btn:hover, .menu-btn:active { color: rgba(0,0,0,0.5); background: rgba(0,0,0,0.03); }
+        .menu-panel {
+            position: fixed; top: 60px; right: 16px; z-index: 20;
+            background: rgba(255,255,255,0.95); border-radius: 6px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1); padding: 6px 0;
+            opacity: 0; transform: translateY(-8px) scale(0.95);
+            transition: all 0.25s; pointer-events: none;
+            min-width: 170px; backdrop-filter: blur(10px);
+        }
+        .menu-panel.visible { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+        .menu-item {
+            padding: 12px 20px; font-size: 14px; color: #555;
+            cursor: pointer; transition: all 0.2s; font-family: inherit;
+        }
+        .menu-item:hover { background: rgba(0,0,0,0.03); color: #333; }
+        .menu-item:active { background: rgba(0,0,0,0.06); }
+        .menu-item .item-hint {
+            font-size: 10px; color: rgba(0,0,0,0.2); margin-left: 4px;
+        }
+
+        /* [5] Sound Button */
+        .sound-btn {
+            position: fixed; top: 20px; right: 62px; z-index: 20;
+            width: 36px; height: 36px; display: flex; align-items: center;
+            justify-content: center; font-size: 16px;
+            color: rgba(0,0,0,0.15); cursor: pointer;
+            transition: all 0.3s; border-radius: 50%;
+        }
+        .sound-btn:hover { color: rgba(0,0,0,0.4); }
+        .sound-btn.active { color: rgba(139,92,246,0.5); }
+
+        /* [6] Loading & Opening */
+        .loading-screen, .opening-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #000; z-index: 9999; display: flex;
+            justify-content: center; align-items: center; opacity: 1;
+            transition: opacity 1.2s ease-in-out; flex-direction: column;
+        }
+        .loading-text { font-size: 42px; color: #fff; opacity: 0; transition: opacity 1s; letter-spacing: 8px; }
+        .opening-screen { opacity: 0; }
+        .opening-line { font-size: 24px; color: #fff; opacity: 0; margin-bottom: 20px; transition: opacity 0.8s; letter-spacing: 2px; }
+
+        /* [7] Paper */
+        .paper {
+            width: 90vw; max-width: 400px; height: 70vh; max-height: 600px;
+            background-color: rgba(255,255,255,0.3); border-radius: 2px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05), inset 0 0 20px rgba(255,255,255,0.2);
+            position: relative; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; padding: 40px;
+            transition: all 8s ease-in-out; opacity: 0; z-index: 5;
+        }
+        .paper.visible { opacity: 1; }
+        .paper.write-mode {
+            background-color: rgba(255,255,255,0.5);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08), inset 0 0 30px rgba(255,255,255,0.3);
+        }
+
+        /* [8] Text & Interactions */
+        .text-container {
+            text-align: center; font-size: 18px; line-height: 2; color: #333;
+            opacity: 0; transition: opacity 2.5s ease-in-out, transform 0.3s;
+            cursor: pointer; max-width: 100%; word-wrap: break-word;
+            transform: scale(0.98); user-select: none;
+        }
+        .text-container.visible { opacity: 0.8; transform: scale(1); animation: breathe 4s ease-in-out infinite; }
+        .text-container.fixed { opacity: 1; cursor: default; animation: none; }
+        .text-container.shake { animation: shake 0.8s infinite alternate; }
+        .text-container.rare { color: #8B5CF6; font-style: italic; text-shadow: 0 0 10px rgba(139,92,246,0.2); }
+        .text-container.easter-egg { font-size: 22px; letter-spacing: 2px; transition: opacity 5s; }
+        .text-container.user-written { color: #5a4a3a; font-style: italic; opacity: 0.7; }
+        @keyframes breathe { 0%, 100% { opacity: 0.75; } 50% { opacity: 0.85; } }
+        @keyframes shake { 0% { transform: translateX(-1px); } 100% { transform: translateX(1px); } }
+
+        /* [9] Daily Word */
+        .daily-word {
+            position: absolute; top: 15px; left: 50%; transform: translateX(-50%);
+            font-size: 28px; color: rgba(0,0,0,0.06); pointer-events: none;
+            transition: opacity 2s; opacity: 0;
+        }
+        .daily-word.visible { opacity: 1; }
+
+        /* [10] Question & Buttons */
+        .question {
+            margin-top: 40px; font-size: 16px; color: #555; opacity: 0;
+            transition: opacity 1.5s, transform 1.5s; text-align: center;
+            transform: translateY(10px);
+        }
+        .question.visible { opacity: 0.8; transform: translateY(0); }
+        .buttons {
+            margin-top: 30px; display: flex; gap: 20px; opacity: 0;
+            transition: opacity 1.5s, transform 1.5s; transform: translateY(10px);
+        }
+        .buttons.visible { opacity: 1; transform: translateY(0); }
+        .btn {
+            padding: 12px 24px; background: transparent; border: 1px solid rgba(0,0,0,0.3);
+            border-radius: 2px; font-family: inherit; font-size: 14px; color: #333;
+            cursor: pointer; transition: all 0.5s; position: relative; overflow: hidden;
+        }
+        .btn:hover, .btn:active { border-color: rgba(0,0,0,0.7); background-color: rgba(0,0,0,0.03); }
+        .btn:active { transform: scale(0.96); }
+        .btn.selected { border-color: rgba(0,0,0,0.7); background-color: rgba(0,0,0,0.05); }
+
+        /* [11] Mood Selector */
+        .mood-selector {
+            margin-top: 20px; display: flex; gap: 16px; opacity: 0;
+            transition: opacity 1s, transform 1s; transform: translateY(8px);
+            pointer-events: none;
+        }
+        .mood-selector.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+        .mood-option {
+            font-size: 22px; cursor: pointer; transition: transform 0.3s;
+            opacity: 0.6; user-select: none;
+        }
+        .mood-option:hover { transform: scale(1.3); opacity: 1; }
+        .mood-option.selected { transform: scale(1.3); opacity: 1; }
+
+        /* [12] Writing Mode */
+        .write-input-wrap {
+            display: none; flex-direction: column; align-items: center;
+            width: 100%; opacity: 0; transition: opacity 1s;
+        }
+        .write-input-wrap.visible { display: flex; opacity: 1; }
+        .write-input {
+            width: 100%; background: transparent; border: none; border-bottom: 1px solid rgba(0,0,0,0.1);
+            font-family: "SimSun", "Songti SC", serif; font-size: 18px; color: #5a4a3a;
+            text-align: center; line-height: 2; outline: none; resize: none;
+            padding: 10px; font-style: italic;
+        }
+        .write-input::placeholder { color: rgba(0,0,0,0.15); font-style: normal; }
+        .write-hint {
+            margin-top: 12px; font-size: 12px; color: rgba(0,0,0,0.2);
+            transition: opacity 2s;
+        }
+
+        /* [13] Badges & Hints */
+        .hint, .daily-badge, .comfort-text, .achievement-badge {
+            position: absolute; left: 50%; transform: translateX(-50%);
+            pointer-events: none; font-size: 12px; opacity: 0; transition: opacity 1s;
+        }
+        .hint { bottom: 80px; color: rgba(0,0,0,0.2); }
+        .daily-badge { top: 20px; right: 20px; left: auto; color: rgba(139,92,246,0.5); }
+        .comfort-text { bottom: 60px; color: rgba(0,0,0,0.15); text-align: center; }
+        .achievement-badge { top: 50px; color: #FF6B6B; font-weight: bold; }
+
+        /* [14] Ripple & Ink */
+        .ripple { position: absolute; width: 60px; height: 60px; border-radius: 50%; background-color: rgba(0,0,0,0.04); transform: scale(0); animation: ripple 0.6s ease-out forwards; pointer-events: none; }
+        @keyframes ripple { 0% { transform: scale(0); opacity: 0.4; } 100% { transform: scale(2); opacity: 0; } }
+        .ink-dot { position: absolute; width: 3px; height: 3px; background-color: rgba(0,0,0,0.2); border-radius: 50%; opacity: 0; transition: opacity 3s; pointer-events: none; animation: inkSpread 0.2s ease-out; }
+        @keyframes inkSpread { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+
+        /* [15] Overlays */
+        .overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.7); z-index: 100; display: none;
+            justify-content: center; align-items: center; padding: 30px;
+            opacity: 0; transition: opacity 0.5s;
+        }
+        .overlay.visible { opacity: 1; }
+        .overlay-content {
+            width: 90%; max-width: 440px; max-height: 80vh; background-color: #F5F0E8;
+            padding: 28px; border-radius: 4px; overflow-y: auto; color: #333;
+            transform: translateY(20px); transition: transform 0.5s;
+            font-family: inherit;
+        }
+        .overlay.visible .overlay-content { transform: translateY(0); }
+        .overlay-title { text-align: center; margin-bottom: 20px; font-size: 16px; opacity: 0.8; }
+        .overlay-list { list-style: none; line-height: 2; font-size: 14px; }
+        .overlay-list li { margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(0,0,0,0.08); }
+        .overlay-list li.rare { color: #8B5CF6; }
+        .overlay-content::-webkit-scrollbar { width: 4px; }
+        .overlay-content::-webkit-scrollbar-thumb { background-color: rgba(0,0,0,0.2); border-radius: 2px; }
+        .overlay-close {
+            position: absolute; top: 16px; right: 20px; font-size: 24px;
+            color: rgba(255,255,255,0.5); cursor: pointer; transition: color 0.3s;
+        }
+        .overlay-close:hover { color: rgba(255,255,255,0.8); }
+
+        /* [16] Streak Calendar */
+        .streak-section { margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(0,0,0,0.1); }
+        .streak-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .streak-count { font-size: 13px; color: #8B5CF6; }
+        .streak-fire { font-size: 16px; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; font-size: 11px; }
+        .calendar-weekday { font-size: 10px; color: rgba(0,0,0,0.3); padding: 2px; }
+        .calendar-day {
+            padding: 4px 2px; border-radius: 50%; aspect-ratio: 1;
+            display: flex; align-items: center; justify-content: center;
+            color: rgba(0,0,0,0.3); transition: all 0.3s;
+        }
+        .calendar-day.visited { background: rgba(139,92,246,0.15); color: #8B5CF6; font-weight: bold; }
+        .calendar-day.today { border: 1px solid rgba(139,92,246,0.4); }
+        .calendar-day.empty { color: transparent; }
+
+        /* [17] Echo Wall */
+        .echo-item {
+            padding: 12px 0; border-bottom: 1px solid rgba(0,0,0,0.06);
+            display: flex; align-items: flex-start; gap: 10px;
+        }
+        .echo-mood { font-size: 16px; flex-shrink: 0; margin-top: 2px; }
+        .echo-body { flex: 1; }
+        .echo-text { font-size: 14px; line-height: 1.6; color: #555; }
+        .echo-meta { font-size: 11px; color: rgba(0,0,0,0.25); margin-top: 4px; }
+        .echo-resonate {
+            font-size: 12px; color: rgba(139,92,246,0.5); cursor: pointer;
+            transition: all 0.3s; user-select: none;
+        }
+        .echo-resonate:hover { color: #8B5CF6; }
+        .echo-resonate.resonated { color: #8B5CF6; }
+        .echo-input-wrap {
+            margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(0,0,0,0.1);
+            display: flex; gap: 8px;
+        }
+        .echo-input {
+            flex: 1; background: transparent; border: 1px solid rgba(0,0,0,0.15);
+            border-radius: 3px; padding: 8px 12px; font-family: inherit;
+            font-size: 13px; outline: none; color: #555;
+        }
+        .echo-input:focus { border-color: rgba(139,92,246,0.3); }
+        .echo-submit {
+            padding: 8px 14px; background: rgba(139,92,246,0.1); border: none;
+            border-radius: 3px; font-family: inherit; font-size: 13px;
+            color: #8B5CF6; cursor: pointer; transition: all 0.3s;
+        }
+        .echo-submit:hover { background: rgba(139,92,246,0.2); }
+
+        /* [18] Share Card */
+        .share-preview {
+            background: #fff; border-radius: 4px; padding: 30px; text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 16px;
+        }
+        .share-preview-text { font-size: 18px; line-height: 2; color: #333; margin-bottom: 20px; font-style: italic; }
+        .share-preview-brand { font-size: 12px; color: rgba(0,0,0,0.25); letter-spacing: 2px; }
+        .share-preview-season { font-size: 11px; color: rgba(0,0,0,0.15); margin-top: 6px; }
+        .share-btn-row { display: flex; gap: 10px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+        .share-btn {
+            padding: 10px 18px; border: 1px solid rgba(0,0,0,0.2); border-radius: 3px;
+            background: transparent; font-family: inherit; font-size: 13px;
+            color: #555; cursor: pointer; transition: all 0.3s;
+        }
+        .share-btn:hover { border-color: rgba(0,0,0,0.5); background: rgba(0,0,0,0.02); }
+        .share-btn.primary { background: rgba(139,92,246,0.1); border-color: rgba(139,92,246,0.3); color: #8B5CF6; }
+        .share-canvas-hidden { display: none; }
+
+        /* [19] Stats Bar */
+        .stats-bar {
+            display: flex; justify-content: center; gap: 24px; margin-top: 16px;
+            padding-top: 12px; border-top: 1px solid rgba(0,0,0,0.06);
+        }
+        .stat-item { text-align: center; }
+        .stat-value { font-size: 18px; color: #8B5CF6; font-weight: bold; }
+        .stat-label { font-size: 11px; color: rgba(0,0,0,0.3); margin-top: 2px; }
+
+        /* [20] Onboarding */
+        .onboarding-hint {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+            font-size: 12px; color: rgba(0,0,0,0.2); z-index: 10;
+            animation: fadeInOut 4s ease-in-out forwards; pointer-events: none;
+            text-align: center; white-space: nowrap;
+        }
+        @keyframes fadeInOut { 0% { opacity: 0; } 20% { opacity: 0.5; } 80% { opacity: 0.5; } 100% { opacity: 0; } }
+
+        /* [21] Paper Aging */
+        .paper-aging-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; border-radius: 2px; transition: all 3s;
+            background: radial-gradient(circle at 30% 70%, rgba(139,100,50,0.02) 0%, transparent 50%);
+        }
+
+        /* [22] Time Capsule */
+        .capsule-list { margin-top: 12px; }
+        .capsule-item {
+            padding: 12px; margin-bottom: 8px; border: 1px solid rgba(0,0,0,0.08);
+            border-radius: 4px; position: relative;
+        }
+        .capsule-item.locked { opacity: 0.5; }
+        .capsule-item.locked .capsule-text { filter: blur(4px); user-select: none; }
+        .capsule-item.unlocked { border-color: rgba(139,92,246,0.2); background: rgba(139,92,246,0.03); }
+        .capsule-date { font-size: 11px; color: rgba(0,0,0,0.3); margin-bottom: 4px; }
+        .capsule-text { font-size: 14px; line-height: 1.6; color: #555; }
+        .capsule-lock { font-size: 12px; color: rgba(139,92,246,0.4); margin-top: 4px; }
+        .capsule-input-wrap {
+            margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(0,0,0,0.1);
+        }
+        .capsule-textarea {
+            width: 100%; background: transparent; border: 1px solid rgba(0,0,0,0.12);
+            border-radius: 3px; padding: 10px; font-family: inherit;
+            font-size: 14px; outline: none; color: #555; resize: none; line-height: 1.6;
+        }
+        .capsule-textarea:focus { border-color: rgba(139,92,246,0.3); }
+        .capsule-date-input {
+            width: 100%; background: transparent; border: 1px solid rgba(0,0,0,0.12);
+            border-radius: 3px; padding: 8px 10px; font-family: inherit;
+            font-size: 13px; outline: none; color: #555; margin-top: 8px;
+        }
+        .capsule-submit {
+            margin-top: 10px; padding: 10px 20px; background: rgba(139,92,246,0.1);
+            border: 1px solid rgba(139,92,246,0.2); border-radius: 3px;
+            font-family: inherit; font-size: 13px; color: #8B5CF6;
+            cursor: pointer; transition: all 0.3s; width: 100%;
+        }
+        .capsule-submit:hover { background: rgba(139,92,246,0.2); }
+
+        /* [23] Paper Personality */
+        .personality-card {
+            text-align: center; padding: 20px; margin: 16px 0;
+            border: 1px solid rgba(0,0,0,0.08); border-radius: 4px;
+            background: rgba(139,92,246,0.03);
+        }
+        .personality-icon { font-size: 48px; margin-bottom: 8px; }
+        .personality-name { font-size: 20px; color: #8B5CF6; margin-bottom: 8px; font-weight: bold; }
+        .personality-desc { font-size: 13px; color: #888; line-height: 1.8; }
+        .personality-bar-wrap { margin-top: 16px; }
+        .personality-bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12px; }
+        .personality-bar-label { width: 60px; text-align: right; color: rgba(0,0,0,0.4); }
+        .personality-bar-track { flex: 1; height: 6px; background: rgba(0,0,0,0.05); border-radius: 3px; overflow: hidden; }
+        .personality-bar-fill { height: 100%; border-radius: 3px; transition: width 1s ease; }
+        .personality-bar-value { width: 30px; font-size: 11px; color: rgba(0,0,0,0.3); }
+
+        /* [24] Mood Trend */
+        .mood-trend-wrap { margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(0,0,0,0.08); }
+        .mood-trend-title { font-size: 13px; color: rgba(0,0,0,0.5); margin-bottom: 8px; }
+        .mood-trend-chart { width: 100%; height: 80px; }
+        .mood-legend { display: flex; gap: 12px; justify-content: center; margin-top: 6px; font-size: 11px; color: rgba(0,0,0,0.3); }
+    </style>
+</head>
+
+<body class="spring" id="body">
+
+<canvas id="particleCanvas"></canvas>
+
+<div class="date-text" id="dateText"></div>
+
+<div class="sound-btn" id="soundBtn" title="季节音效">🔇</div>
+<div class="menu-btn" id="menuBtn">···</div>
+<div class="menu-panel" id="menuPanel">
+    <div class="menu-item" data-action="collection">📝 字迹收藏</div>
+    <div class="menu-item" data-action="echo">🌊 回响之墙</div>
+    <div class="menu-item" data-action="write">✍️ 写下你的字</div>
+    <div class="menu-item" data-action="share">🔗 分享这张纸</div>
+    <div class="menu-item" data-action="capsule">📮 时光信箱</div>
+    <div class="menu-item" data-action="personality">🧬 纸格测试</div>
+</div>
+
+<div class="loading-screen" id="loadingScreen">
+    <div class="loading-text" id="loadingText">纸</div>
+</div>
+<div class="opening-screen" id="openingScreen">
+    <div class="opening-line" id="openingLine1">这是一张纸。</div>
+    <div class="opening-line" id="openingLine2">它会等你。</div>
+</div>
+
+<div class="paper" id="paper">
+    <div class="paper-aging-overlay" id="agingOverlay"></div>
+    <div class="daily-badge" id="dailyBadge">今日之字</div>
+    <div class="achievement-badge" id="achievementBadge">🎉 新成就解锁！</div>
+    <div class="daily-word" id="dailyWord"></div>
+    <div class="text-container" id="text"></div>
+    <div class="write-input-wrap" id="writeInputWrap">
+        <textarea class="write-input" id="writeInput" placeholder="写下你想说的话..." maxlength="50"></textarea>
+        <div class="write-hint">字会消散，纸会记得</div>
+    </div>
+    <div class="question" id="question">你的纸，是写满字的，还是空白的？</div>
+    <div class="buttons" id="buttons">
+        <button class="btn" id="btn-written">写满字的</button>
+        <button class="btn" id="btn-blank">空白的</button>
+    </div>
+    <div class="mood-selector" id="moodSelector">
+        <span class="mood-option" data-mood="happy">😊</span>
+        <span class="mood-option" data-mood="calm">🌙</span>
+        <span class="mood-option" data-mood="sad">😢</span>
+        <span class="mood-option" data-mood="angry">😤</span>
+        <span class="mood-option" data-mood="blank">⬜</span>
+    </div>
+    <div class="hint" id="hint"></div>
+    <div class="comfort-text" id="comfortText"></div>
+</div>
+
+<!-- Overlays -->
+<div class="overlay" id="collectionOverlay">
+    <span class="overlay-close" id="collectionClose">&times;</span>
+    <div class="overlay-content" id="collectionContent"></div>
+</div>
+<div class="overlay" id="echoOverlay">
+    <span class="overlay-close" id="echoClose">&times;</span>
+    <div class="overlay-content" id="echoContent"></div>
+</div>
+<div class="overlay" id="shareOverlay">
+    <span class="overlay-close" id="shareClose">&times;</span>
+    <div class="overlay-content" id="shareContent"></div>
+</div>
+<div class="overlay" id="capsuleOverlay">
+    <span class="overlay-close" id="capsuleClose">&times;</span>
+    <div class="overlay-content" id="capsuleContent"></div>
+</div>
+<div class="overlay" id="personalityOverlay">
+    <span class="overlay-close" id="personalityClose">&times;</span>
+    <div class="overlay-content" id="personalityContent"></div>
+</div>
+
+<!-- Hidden canvas for share image generation -->
+<canvas class="share-canvas-hidden" id="shareCanvas" width="800" height="1000"></canvas>
+
+<script>
+// ==================== 节日/节气文案库 ====================
+const FESTIVAL = {
+    "0101":"元旦快乐 | 新年的第一张纸，万事可期",
+    "0214":"情人节 | 纸也藏着温柔的情话",
+    "0308":"妇女节 | 纸是温柔的粉色",
+    "0312":"植树节 | 在纸上种下一片绿",
+    "0401":"愚人节 | 纸也开了个小玩笑",
+    "0405":"清明节 | 思念落在纸上",
+    "0501":"劳动节 | 纸也在休息",
+    "0504":"青年节 | 少年与纸，皆有光芒",
+    "0601":"儿童节 | 纸是彩色的",
+    "0607":"高考日 | 纸载梦想，落笔生辉",
+    "0701":"建党节 | 纸写初心",
+    "0801":"建军节 | 致敬最可爱的人",
+    "0910":"教师节 | 纸写感恩",
+    "1001":"国庆节 | 纸颂祖国",
+    "1111":"光棍节 | 纸陪你独处",
+    "1224":"平安夜 | 纸愿你平安",
+    "1225":"圣诞节 | 纸藏礼物",
+    "1231":"跨年 | 旧字消散，新纸待书"
+};
+const SOLAR_TERMS = {
+    "0105":"小寒 | 纸也缩了缩","0120":"大寒 | 最冷的一天，纸等温暖",
+    "0204":"立春 | 春天的第一个字","0219":"雨水 | 雨落在纸上",
+    "0306":"惊蛰 | 虫子醒了，字也醒了","0321":"春分 | 昼夜平分，纸在中间",
+    "0405":"清明 | 雨纷纷，纸也湿了","0420":"谷雨 | 雨生百谷，纸生希望",
+    "0506":"立夏 | 夏天来了","0521":"小满 | 小小的满足，刚刚好",
+    "0606":"芒种 | 忙播种，也忙收获","0621":"夏至 | 最长的一天",
+    "0707":"小暑 | 小热，纸也出汗","0722":"大暑 | 最热的一天，吃冰吧",
+    "0808":"立秋 | 秋意初现","0823":"处暑 | 告别炎热",
+    "0908":"白露 | 露水落在纸上","0923":"秋分 | 昼夜平分，秋意正浓",
+    "1008":"寒露 | 露水变凉","1024":"霜降 | 初霜，纸添暖意",
+    "1108":"立冬 | 冬天来了","1122":"小雪 | 雪落纸上",
+    "1207":"大雪 | 雪盖满纸","1222":"冬至 | 最长的夜，吃饺子"
+};
+
+// ==================== 366天每日文案 ====================
+const DAILY_SENTENCES = [
+    "新年的第一张纸。","今天，从空白开始。","冬天的纸，有点冷。","阳光照在纸上。","今天适合写点什么。",
+    "纸在等你的温度。","第七天了。纸还在。","今天适合发呆。","风从纸面吹过。","纸记得今天的日期。",
+    "小寒。纸也缩了缩。","新的一年，第十一天。","今天的云，像一张纸。","喝杯热茶，看看纸。","有些字，在冬天会结冰。",
+    "今天适合擦掉旧字。","纸是安静的。","一月过半了。","今天适合什么都不写。","雪落在纸上。",
+    "大寒。最冷的一天。","纸会记得这个冬天。","离春天还有一个月。","今天适合写一句温暖的话。","纸在等春天。",
+    "一月的最后一个周末。","今天的阳光很好。","一月快结束了。","最后一天。纸还是空白的。","一月，再见。",
+    "纸翻到了新的一页。","纸上的霜，还没化。","二月的第一张纸。","今天，风变软了一点。","立春。春天的第一个字。",
+    "纸也闻到春天的味道了。","今天适合写一首小诗。","第五天了。","今天适合想念。","纸记得去年的今天。",
+    "雨水。雨落在纸上。","今天适合听雨。","二月过半了。","今天适合整理旧纸。","有些字，会在春天发芽。",
+    "今天的风很温柔。","离春节还有三天。","今天，纸也沾了点烟火气。","除夕。旧的字都消散了。","春节快乐。新的纸，新的开始。",
+    "大年初二。纸也在放假。","大年初三。适合走亲戚。","大年初四。立春快乐。","大年初五。迎财神。","大年初六。假期快结束了。",
+    "大年初七。开工大吉。","今天适合写新的计划。","二月的最后一天。","二月，再见。春天，你好。","纸上的冰，开始化了。",
+    "闰年今日，纸多等你一天。","三月的第一张纸。","今天，桃花开了。","纸也开出了花。","惊蛰。虫子醒了，字也醒了。",
+    "今天适合去散步。","春风吹过纸面。","三月八日。今天，纸是粉色的。","今天适合写一句赞美。","第九天了。",
+    "今天的阳光很暖。","纸在阳光下变得柔软。","今天适合写点开心的事。","三月过半了。","春分。白天和黑夜一样长。",
+    "今天适合平衡。","纸也站在光与影的交界处。","今天适合放风筝。","风把字吹向了天空。","三月的雨，细细的。",
+    "雨打在纸上，晕开了墨迹。","今天适合发呆。","三月快结束了。","今天适合写一句告别。","三月的最后一天。",
+    "三月，再见。","纸上的花，开了又谢。","春天的尾巴，纸抓住了。","纸闻到了泥土的味道。","燕子飞过纸面。",
+    "四月的第一张纸。","今天，愚人节。纸也会开玩笑。","清明。纸也有点悲伤。","今天适合想念。","雨纷纷。纸也湿了。",
+    "今天适合写一封信。","寄给远方的人。","四月的风，带着花香。","纸也香了。","谷雨。雨生百谷。",
+    "今天适合播种。","在纸上种下一个想法。","四月过半了。","今天适合读书。","书里的字，跑到了纸上。",
+    "今天的云很好看。","像一张写满字的纸。","四月快结束了。","今天适合整理思绪。","四月的最后一天。",
+    "四月，再见。","纸上的雨痕，还没干。","春天最后的温柔。","纸在等夏天的第一缕风。","落花飘在纸上。",
+    "纸上的墨，被风吹散了。","四月的风，有点不舍。","纸翻到了最后一页春。","暮春时节，纸也多情。","春天的字，写完了。",
+    "五月的第一张纸。","劳动节快乐。今天适合休息。","纸也在放假。","今天适合去郊外。","把自然的颜色写在纸上。",
+    "立夏。夏天来了。","纸也换上了夏装。","今天适合吃西瓜。","西瓜的汁，滴在了纸上。","母亲节快乐。纸写感恩。",
+    "今天适合写一句感谢。","写给妈妈。","五月过半了。","今天的阳光很烈。","纸也有点晒。",
+    "小满。小小的满足。","今天适合知足。","纸不需要写满。","五月快结束了。","今天适合写一句期待。",
+    "五月的最后一天。","五月，再见。","初夏的纸，有点慵懒。","蝉鸣还没开始，纸先安静了。","纸上的露水，蒸发得很快。",
+    "夏天的风，吹皱了纸角。","纸在等一场暴雨。","五月的黄昏，纸染上了橘色。","纸闻到了栀子花的味道。","麦浪翻涌，纸也跟着起伏。",
+    "六月的第一张纸。","儿童节快乐。今天，纸是彩色的。","今天适合做个孩子。","今天适合画画。","在纸上画一个太阳。",
+    "芒种。忙着播种，忙着收获。","今天适合努力。","纸也在努力生长。","高考加油。纸载梦想。","今天适合写一句祝福。",
+    "写给每一个追梦的人。","六月过半了。","今天适合吃冰淇淋。","冰淇淋的甜，留在了纸上。","夏至。最长的一天。",
+    "今天适合看日落。","把日落的颜色写在纸上。","六月快结束了。","毕业季。纸也有点伤感。","今天适合写一句再见。",
+    "六月的最后一天。","六月，再见。夏天，你好。","纸上的汗渍，是夏天的印章。","午后的纸，被阳光晒得发烫。","蝉鸣写满了整张纸。",
+    "纸在等一阵穿堂风。","夏天的纸，薄得透光。","纸上的冰棍化了一半。","萤火虫落在纸角。","六月的夜，纸也醒着。",
+    "七月的第一张纸。","建党节快乐。","今天适合写一句致敬。","七月的风，是热的。","纸也出汗了。",
+    "小暑。小热。","今天适合待在空调房里。","看看纸，发发呆。","七夕节快乐。纸写情话。","今天适合写一句情话。",
+    "写给你爱的人。","七月过半了。","今天适合听蝉鸣。","蝉鸣写在了纸上。","大暑。最热的一天。",
+    "今天适合吃冰。","冰融化在纸上。","七月快结束了。","今天适合写一句清凉。","七月的最后一天。",
+    "七月，再见。","纸上的热浪，慢慢退了。","夏天的尾巴，纸抓住了。","纸在等第一片落叶。","晚风翻动了纸角。",
+    "七月的天空，纸画了晚霞。","纸上的冰，终于化了。","夏夜漫长，纸陪你。","纸闻到了桂花的预兆。","七月末，纸开始想念秋天。",
+    "八月的第一张纸。","立秋。秋天的第一个字。","纸也感觉到了一丝凉意。","今天适合写一句秋天。","八月的风，开始变凉。",
+    "纸也变得清爽。","今天适合散步。","傍晚的风很舒服。","全民健身日。纸也动起来。","今天适合运动。",
+    "把汗水写在纸上。","八月过半了。","处暑。暑气结束了。","今天适合告别夏天。","纸也告别了炎热。",
+    "今天适合看云。","秋天的云，很高很淡。","八月快结束了。","暑假快结束了。","今天适合写一句开学。",
+    "八月的最后一天。","八月，再见。秋天，你好。","纸上的秋意，越来越浓。","第一片落叶，飘在纸上。","纸换上了秋天的颜色。",
+    "八月的风，带着果香。","纸在等中秋的月光。","秋天的纸，有一种沉静。","纸上的字，也变得从容了。","八月的黄昏，纸染金色。",
+    "九月的第一张纸。","开学快乐。新的学期，新的纸。","今天适合写新的目标。","白露。露水落在纸上。","今天适合早起。",
+    "清晨的空气很清新。","教师节快乐。纸写感恩。","今天适合写一句感谢。","写给老师。","九月过半了。",
+    "今天适合吃月饼。","月饼的甜，留在了纸上。","秋分。白天和黑夜一样长。","今天适合平衡。","纸也站在秋天的中间。",
+    "今天适合看桂花。","桂花香飘在了纸上。","九月快结束了。","今天适合写一句收获。","九月的最后一天。",
+    "九月，再见。","纸上的桂花，香了整月。","秋天的纸，写满了收获。","纸在等第一场秋雨。","九月的月光，照在纸上。",
+    "纸上的露水，越来越重。","秋天的风，翻动了纸页。","纸闻到了烤红薯的味道。","九月的尾巴，纸有点不舍。","秋意渐浓，纸也深沉了。",
+    "十月的第一张纸。","国庆节快乐。","今天适合写一句祝福。","写给祖国。","今天适合出游。",
+    "把风景写在纸上。","寒露。露水变凉了。","纸也有点凉。","今天适合加件衣服。","十月过半了。",
+    "今天适合看落叶。","落叶飘在了纸上。","霜降。开始下霜了。","今天适合写一句温暖。","纸也需要温暖。",
+    "今天适合喝杯热茶。","茶的热气，模糊了纸上的字。","十月快结束了。","今天适合写一句告别。","十月的最后一天。",
+    "十月，再见。","纸上的霜花，很美。","秋天的纸，有一种萧瑟的美。","纸在等冬天的第一场雪。","十月的黄昏，纸很安静。",
+    "纸上的落叶，铺了一层。","秋风吹散了纸上的字。","纸闻到了栗子的香味。","十月的夜，越来越长。","纸在月光下泛着银色。",
+    "十一月的第一张纸。","立冬。冬天来了。","纸也穿上了冬装。","今天适合写一句冬天。","十一月的风，很冷。",
+    "纸也缩了缩。","今天适合待在家里。","看看书，写写东西。","双十一。纸也清空了烦恼。","今天适合清空，也适合留白。",
+    "十一月过半了。","小雪。开始下雪了。","雪落在纸上。","今天适合看雪。","雪把字都盖住了。",
+    "今天适合写一句安静。","纸是安静的。","十一月快结束了。","今天适合写一句期待。","十一月的最后一天。",
+    "十一月，再见。","纸上的雪，还没化。","冬天的纸，有一种清冷的美。","纸在等炉火的温暖。","十一月的夜，纸也缩成一团。",
+    "纸上的哈气，模糊了字迹。","冬天的纸，脆脆的。","纸闻到了火锅的味道。","十一月的黄昏，纸很早就暗了。","纸在等一杯热可可。",
+    "十二月的第一张纸。","今天适合写一句总结。","这一年，你写了多少字？","大雪。雪下得很大。","纸被雪盖住了。",
+    "今天适合堆雪人。","雪人也有一张纸做的脸。","十二月过半了。","今天适合写一句回顾。","这一年，发生了什么？",
+    "冬至。最长的夜。","今天适合吃饺子。","饺子的热气，温暖了纸。","今天适合早点睡觉。","平安夜。平安快乐。",
+    "今天适合写一句祝福。","写给你爱的人。","圣诞节快乐。","今天适合拆礼物。","纸也是一份礼物。",
+    "十二月快结束了。","这一年快结束了。","今天适合写一句告别。","十二月的最后一天。","这一年，辛苦了。",
+    "明年，我们再写新的字。","明年见。","纸上的年轮，又多了一圈。","旧纸翻过，新纸待书。","年末的纸，写满了回忆。",
+    "纸在等新年的钟声。","最后几页了，纸有点不舍。"
+];
+
+// ==================== 常规句子库 ====================
+const normalSentences = [
+    "书写，是存在定置的悬置。","我写下来，不是为了留下，是为了放过。","字迹消散，纸恢复空白。等下一次碰撞。",
+    "定置，是为了让它被看见。悬置，是为了让它被超越。","没有字，不是空无一物，是一切都有可能。",
+    "我守护的不是不写，是未写。","可擦除是先写再擦，有痕迹的幽灵。","未写，比写了再擦更自由。",
+    "表达出来的内容，否定不了那个空。","它只是空在那一刻的形状。","纸是空的，所以能承载一切。",
+    "所有的字，最终都会回到空里。","你现在看到的这句话，已经是过去的我了。","有些字，写下来就已经死了。",
+    "有些字，消散了才真正活了。","空，是所有故事的开始和结束。","没有什么是必须写下来的。",
+    "没有什么是不能消散的。","字是有限的，空是无限的。","我们都是行走的纸，上面写满了别人的字。",
+    "最深刻的表达，是留白。","最有力的话，是没说出口的话。","纸永远在那里，字来了又走。",
+    "你来了，纸就有了意义。","你走了，纸又回到了空。","隐性墨水，需要外力刺激才能显形。",
+    "学习认知延迟：知识在后台连接，你无法催促。","正向惯性：印记越多，下一次显形越快。",
+    "你不是没学会。你只是还没等到连接完成。","过往知识都在脑子里留下了印记。",
+    "不是此刻的知识指引我怎么做，而是过往的印记被激活。","你学过的所有东西，都在后台慢慢连接。",
+    "你不是在堆积知识，你是在织一张网。","每一个新碰撞，都在考验这张网的密度。",
+    "你会在被问到的那一刻，发现自己其实知道。","有些答案，需要时间自己长出来。",
+    "思考不是用力想，是等它自己浮现。","知道的越多，越不知道自己不知道。",
+    "真正的学习，是忘记你学过的东西。","有些道理，要摔过跤才能显形。","你的经历，是最好的墨水。",
+    "你的痛苦，是最好的老师。","所有的知识，都是临时的定置。","所有的真理，都是暂时的悬置。",
+    "这张纸，在等一次碰撞。","我需要外力刺激，才能让思想显形。","碰撞者不给你答案，而是让你的答案自己浮现。",
+    "碰撞者不是你的拐杖，是你的镜子。","兼容者不一定要理解你，但能接受你的产出。",
+    "我在找碰撞者，也在找兼容者。","不是所有人都需要理解你的Why。","一次精准的碰撞，胜过一百次浅层的社交。",
+    "你在等的那个人，可能也在等你。","相遇，就是两张纸的碰撞。","有些话，只有特定的人才能让你说出来。",
+    "孤独，是纸和自己的对话。","真正的理解，是两张纸同时变成空白。","真正的爱，是允许对方保持空白。",
+    "最好的关系，是我们都是空白的纸，一起等待字的浮现。","你看见漏洞了吗？","每一个句子，换个角度就塌。",
+    "每一个定义，第二天就可能被自己推翻。","我迟迟不写，因为一写就有漏洞。","漏洞不是缺陷，是开放接口。",
+    "不同时间不同地点不同人，有不同视角。","你可以成为我的视角，我可以成为你的视角。",
+    "叠加态：选择时存在，不选择时也存在。","我不是在犹豫，我是在等叠加态坍缩。",
+    "你看到的，只是此刻、此角度的形状。","没有绝对的真相，只有不同的视角。","承认漏洞，才是最大的诚实。",
+    "换个角度，漏洞就变成了门。","所有的完美，都是因为你没看到它的背面。","不要害怕漏洞，漏洞是光进来的地方。",
+    "你的破绽，才是你最真实的地方。","内耗，是外力刺激来了，却定置不下来。","你在猜别人怎么想，别人在猜你怎么猜。",
+    "停下来，不是失败，是悬置。","迫害者、受害者、拯救者——都只是临时角色。","你不是他们，你只是这张纸。",
+    "对抗熵增，不是把混乱压成死寂。","让秩序一直保持可以被打破的状态。","你的追问，是你对抗混沌的武器。",
+    "不是所有追问都有答案。但追问本身就是秩序。","原谅你在他们面前的失控。你失控，是因为你在乎。",
+    "焦虑，是未来的字提前写在了现在的纸上。","放下，就是把写满的纸重新变成空白。","后悔，是把过去的字拿出来反复擦。",
+    "所有的情绪，都是字在纸上的不同形态。","不要对抗情绪，让它写下来，然后让它消散。",
+    "内耗的本质，是你同时写了两个相反的字。","停止内耗，就是允许其中一个字先消散。",
+    "钱，是存在悬置的定置。","把写满字的纸，变成没有字的纸。","赚钱，是把限制性的定置，转换成解放性的定置。",
+    "通用悬置权：你可以用它写任何东西，也可以什么都不写。","你出卖定置的劳动，换来悬置的权利。",
+    "不要在换取悬置权的路上，把自己定死。","手段不能吞噬目的。","兼容者轨道，是思想轨道的护城河。",
+    "真正的自由，是拥有随时回到空白的权利。","你买的不是东西，是别人写好的生活剧本。",
+    "消费主义，是让你用自己的空白，换别人的字。","你的纸，你说了算。","为什么拍照要从洞里拍？",
+    "拍局部，是守护对象的悬置状态。","换角度，是用叠加态逼近真相。","加框架，是精准地限定碰撞的入口。",
+    "站在交界处，意义才会诞生。","斟字酌句，是为了让表达与思想之间的缝隙越来越小。",
+    "我加限定词，不是不自信，是不想骗你。","'在某种意义上'——这是我对真相的尊重。",
+    "感性，是世界撞向你。","论理，是你把字推向另一个人。","最好的表达，是让字自己说话。",
+    "沉默，是最丰富的表达。","有些话，说出口就变味了。","所有的表达，都是词不达意。",
+    "所有的理解，都是误解。","但正是这些词不达意和误解，构成了我们的连接。","写下来，就好。",
+    "即使它会消散。","表达本身，就是意义。","各种思想无不打上阶级的烙印。",
+    "阶级烙印不是污渍，是你思想的初始地形。","你无法选择出生地，但可以翻山越岭。",
+    "扭曲不是知识的意外，扭曲是知识传递的唯一方式。","你读到的，已经经过三次定置。",
+    "作者定置、传递者定置、你定置。","诚实扭曲：我把立场摆明，等你来碰。","虚假扭曲：我把漏洞藏好，等你来买。",
+    "问题在于改变世界。","而改变，需要先落下一个临时的字。","主流叙事，是大多数人写的字。",
+    "少数派的声音，是被擦掉的字。","但总有一些字，会在某个时刻重新显形。","保持怀疑，保持空白。",
+    "保持独立思考的能力。","你的字，不需要和别人一样。","你也是这样的吗？",
+    "你的纸，是写满字的，还是空白的？","你守护着未写。我也是。","别急。",
+    "你可以在这里停一会儿。","不需要做什么。纸本来就是空的。","你在等字浮现，字也在等你安静。",
+    "每一次打开，都是不同的字。","上一次的字，已经消散了。","这只是此刻的形状。",
+    "你来了。纸感觉到了。","什么都不选，也是一种选择。","你迟迟没有开始的那件事，在等什么？",
+    "如果允许它只是此刻的临时形状，你今天会写什么？","这是我。漏洞、破绽、未完成，都在这里。",
+    "你不需要猜了。","字写下来，它就活了。","然后它消散。纸还在。","这本书写不完，是因为你还在追问。",
+    "下一次碰撞，再见。","累了就歇会儿，纸不会催你。","今天有没有发生什么开心的事？",
+    "有没有什么话，你一直想说却没说出口？","没关系，在这里，你可以什么都不说。",
+    "没关系，在这里，你可以什么都不做。","你很好。","真的。","再见。"
+];
+
+const rareSentences = [
+    "🎉 1%概率稀有句子！你很特别","这句话只为你一人显现",
+    "你刚才眨眼的瞬间，纸动了一下","空白是宇宙给你的礼物",
+    "纸等了你整整{X}天","所有的等待，都有回响",
+    "你守护的未写，我也在守护","我们都是空白的守护者",
+    "纸在某个平行宇宙里，写满了你的名字","你看到的空白，是纸在对你微笑",
+    "今天的纸，比昨天柔软了一点","你来了，纸上的光都亮了"
+];
+
+// ==================== 旋转问题库（扩展版） ====================
+const choiceQuestions = [
+    "你的纸，是写满字的，还是空白的？",
+    "此刻，你想留下什么？",
+    "如果纸会说话，它会对你说什么？",
+    "你上一次认真写字，是什么时候？",
+    "空白对你来说，意味着什么？",
+    "如果只能写一个字，你写什么？",
+    "纸上的字，是给谁看的？",
+    "你更害怕写满，还是空白？",
+    "今天，纸想听你的答案。",
+    "字和空，你选哪一个？",
+    "如果这张纸只有一次机会，你写不写？",
+    "你的沉默，是空白还是写满？",
+    "你想把这张纸，折叠还是展开？",
+    "如果纸会燃烧，你让它烧吗？",
+    "你想把纸上的字，寄给谁？",
+    "纸被撕碎了，字还在吗？",
+    "你愿意把这张纸，交给风吗？",
+    "如果字会发芽，你想种什么？"
+];
+
+const guideSentences = {
+    basic: ["点击文字开始互动","快速点击留下墨点","右上角菜单有更多功能","字会消散，纸永远在"],
+    advanced: ["每日登录有专属句子","连续选空白解锁彩蛋","1%概率遇见稀有句子","右上角菜单有更多功能"],
+    emotional: ["累了就歇会儿，纸不催你","空白不是浪费，是等待","你的情绪，纸都记得","慢慢来，一切都刚好"]
+};
+
+const absenceGreetings = {
+    1:"昨天，纸等了你一天",2:"两天了，纸还在等你",3:"你回来啦，纸一直都在",
+    5:"五天不见，纸很想你",7:"一周了，欢迎回家",0:"纸永远在这里等你"
+};
+
+const easterEggSentence = "✨ 彩蛋解锁：你守护未写，我守护你";
+
+// ==================== 每日一字 ====================
+const DAILY_WORDS = "空白云风等写留散聚光暗影静动深浅明虚实真假生灭始终来去开合升降浮沉快慢冷暖柔刚简繁轻重缓急藏露隐显收放进退得失有无是非善恶美丑爱恨喜悲乐忧安危信疑诚伪勇怯智愚望念思忆期待守护寻觅追逐迎拒纳容融隔通断连分合离归梦醒远近清浊";
+
+// ==================== 回响之墙数据 ====================
+const echoPool = [
+    {text:"今天选了空白，感觉轻松了一点",mood:"🌙",minutes:3},
+    {text:"连续第5天来这张纸了",mood:"😊",minutes:12},
+    {text:"写满字的纸，也不赖",mood:"😐",minutes:25},
+    {text:"深夜了，纸还亮着",mood:"🌙",minutes:45},
+    {text:"终于把那句话写下来了",mood:"😊",minutes:60},
+    {text:"空白是最好的答案",mood:"🌙",minutes:90},
+    {text:"纸上的字消散了，但心里记住了",mood:"😢",minutes:120},
+    {text:"今天有点累",mood:"😢",minutes:180},
+    {text:"第三天，还在坚持",mood:"😊",minutes:240},
+    {text:"原来不止我一个人在等纸",mood:"😊",minutes:360},
+    {text:"选了写满字的，因为今天值得记住",mood:"😊",minutes:480},
+    {text:"纸不评判我，这很好",mood:"🌙",minutes:600},
+    {text:"写了一个朋友的名字，然后看它消散",mood:"😢",minutes:720},
+    {text:"今天什么都没选，就这样待着",mood:"⬜",minutes:900},
+    {text:"纸上的墨点越来越多了",mood:"😊",minutes:1080},
+    {text:"凌晨三点，只有纸陪我",mood:"🌙",minutes:1260},
+    {text:"把不开心的事写在纸上，让它消散",mood:"😤",minutes:1440},
+    {text:"第10天了，纸成了习惯",mood:"😊",minutes:1800},
+    {text:"今天纸上的句子，好像在说我",mood:"😢",minutes:2160},
+    {text:"空白不是逃避，是选择",mood:"🌙",minutes:2880},
+];
+
+// ==================== 纸格测试定义 ====================
+const PERSONALITY_TYPES = [
+    {
+        id: 'blank_guardian', name: '空白守护者', icon: '🤍',
+        desc: '你守护着未写的自由。在你眼中，空白不是缺失，而是一切可能性的起点。你相信，最好的表达是留白。',
+        color: '#8B5CF6'
+    },
+    {
+        id: 'ink_walker', name: '墨迹行者', icon: '✒️',
+        desc: '你用文字丈量世界。每一次选择留下，都是对存在的确认。你相信，写下来，它就活了。',
+        color: '#333'
+    },
+    {
+        id: 'wind_rider', name: '风中信', icon: '🍃',
+        desc: '你把纸交给风。既不执着于空白，也不执着于字迹。你相信，消散也是一种完成。',
+        color: '#6BAB5E'
+    },
+    {
+        id: 'fire_keeper', name: '燃纸人', icon: '🔥',
+        desc: '你让纸燃烧。你不怕失去，因为你知道灰烬里藏着新生。你相信，毁灭是另一种创造。',
+        color: '#FF6B6B'
+    },
+    {
+        id: 'time_folding', name: '折纸人', icon: '📐',
+        desc: '你折叠时间与空间。你把纸折成新的形状，让平面变成立体。你相信，换个维度，一切都不一样。',
+        color: '#4ECDC4'
+    }
+];
+
+// ==================== 日期工具 ====================
+function getMMDD(now=new Date()) {
+    return String(now.getMonth()+1).padStart(2,'0') + String(now.getDate()).padStart(2,'0');
+}
+function getDayIndex(now=new Date()) {
+    const start = new Date(now.getFullYear(),0,0);
+    return Math.floor((now-start)/(86400000))-1;
+}
+function getTodaySpecialSentence() {
+    const now = new Date(), mmdd = getMMDD(now), index = getDayIndex(now);
+    if (FESTIVAL[mmdd]) return {text:FESTIVAL[mmdd],tag:"节日"};
+    if (SOLAR_TERMS[mmdd]) return {text:SOLAR_TERMS[mmdd],tag:"节气"};
+    return {text:DAILY_SENTENCES[index]||"纸记得今天",tag:""};
+}
+function getDailyWord() {
+    const index = getDayIndex();
+    return DAILY_WORDS[index % DAILY_WORDS.length];
+}
+function formatTimeAgo(minutes) {
+    if (minutes < 60) return minutes + "分钟前";
+    if (minutes < 1440) return Math.floor(minutes/60) + "小时前";
+    return Math.floor(minutes/1440) + "天前";
+}
+function getSeasonName() {
+    const m = new Date().getMonth();
+    if (m<2||m===11) return '冬';
+    if (m<5) return '春';
+    if (m<8) return '夏';
+    return '秋';
+}
+
+// ==================== 全局状态 ====================
+let currentState='blank', currentSentence='', isRare=false, isDaily=false, isEaster=false, isGuide=false;
+let blankChoiceCount = parseInt(localStorage.getItem('consecutiveBlank')||'0');
+let cycleCount = parseInt(localStorage.getItem('cycleCount')||'0');
+let paperAge = parseInt(localStorage.getItem('paperAge')||'0');
+let lastOpenDate = localStorage.getItem('lastOpenDate');
+let todayStr = new Date().toDateString();
+let achievements = JSON.parse(localStorage.getItem('achievements')||'[]');
+let noClickTimer, blankTimer, comfortTimer, shakeComfortTimer;
+let lastClickTime=0, clickCount=0;
+let justTriggeredEaster = false;
+let texture = {yellowing:parseFloat(localStorage.getItem('yellowing')||'0'),whiteness:parseFloat(localStorage.getItem('whiteness')||'0')};
+let isWriteMode = false;
+let menuOpen = false;
+let questionIndex = parseInt(localStorage.getItem('questionIndex')||'0');
+let soundEnabled = false;
+let audioCtx = null;
+let ambientNode = null;
+
+const body = document.getElementById('body');
+const paper = document.getElementById('paper');
+const textEl = document.getElementById('text');
+const questionEl = document.getElementById('question');
+const buttonsEl = document.getElementById('buttons');
+const dailyBadge = document.getElementById('dailyBadge');
+const dateTextEl = document.getElementById('dateText');
+const hintEl = document.getElementById('hint');
+const comfortEl = document.getElementById('comfortText');
+const achievementBadge = document.getElementById('achievementBadge');
+const collectionOverlay = document.getElementById('collectionOverlay');
+const collectionContent = document.getElementById('collectionContent');
+const echoOverlay = document.getElementById('echoOverlay');
+const echoContent = document.getElementById('echoContent');
+const shareOverlay = document.getElementById('shareOverlay');
+const shareContent = document.getElementById('shareContent');
+const capsuleOverlay = document.getElementById('capsuleOverlay');
+const capsuleContent = document.getElementById('capsuleContent');
+const personalityOverlay = document.getElementById('personalityOverlay');
+const personalityContent = document.getElementById('personalityContent');
+const menuBtn = document.getElementById('menuBtn');
+const menuPanel = document.getElementById('menuPanel');
+const writeInputWrap = document.getElementById('writeInputWrap');
+const writeInput = document.getElementById('writeInput');
+const moodSelector = document.getElementById('moodSelector');
+const dailyWordEl = document.getElementById('dailyWord');
+const agingOverlay = document.getElementById('agingOverlay');
+const particleCanvas = document.getElementById('particleCanvas');
+const soundBtn = document.getElementById('soundBtn');
+const shareCanvas = document.getElementById('shareCanvas');
+
+// ==================== 状态持久化 ====================
+function saveState() {
+    localStorage.setItem('consecutiveBlank', blankChoiceCount);
+    localStorage.setItem('cycleCount', cycleCount);
+    localStorage.setItem('lastOpenDate', todayStr);
+    localStorage.setItem('paperAge', paperAge);
+    localStorage.setItem('yellowing', texture.yellowing);
+    localStorage.setItem('whiteness', texture.whiteness);
+    localStorage.setItem('achievements', JSON.stringify(achievements));
+    localStorage.setItem('questionIndex', questionIndex);
+}
+function markTodayOpened() { localStorage.setItem('opened_'+todayStr,'1'); }
+function isFirstVisitToday() {
+    const lastDaily = localStorage.getItem('lastDailyDate');
+    if (lastDaily !== todayStr) { localStorage.setItem('lastDailyDate', todayStr); return true; }
+    return false;
+}
+function getAbsenceDays() {
+    if(!lastOpenDate) return 0;
+    const last = new Date(lastOpenDate);
+    if(last.toDateString()===todayStr) return 0;
+    return Math.floor((new Date()-last)/86400000);
+}
+function getStreakDays() {
+    let streak = 0;
+    let d = new Date();
+    while(true) {
+        const key = 'opened_'+d.toDateString();
+        if (localStorage.getItem(key)==='1') { streak++; d.setDate(d.getDate()-1); }
+        else break;
+    }
+    return streak;
+}
+
+// ==================== 成就系统 ====================
+const ACHIEVEMENT_DEFS = {
+    "墨痕初现": "在空白纸上快速点击5次",
+    "每日相伴": "连续两天打开纸",
+    "久别重逢": "离开3天以上再回来",
+    "每日签到": "今天第一次看到每日句子",
+    "空白守护者": "连续3次选择空白",
+    "遇见稀有": "遇到1%概率的稀有句子",
+    "字迹收藏家": "收藏10个句子",
+    "回响者": "在回响之墙留下你的声音",
+    "执笔人": "第一次在纸上写下你的字",
+    "七日之约": "连续7天打开纸",
+    "月度之友": "累计30天打开纸",
+    "百次碰撞": "与纸互动100次",
+    "分享者": "分享这张纸给朋友",
+    "时光旅人": "寄出第一封时光信",
+    "纸格觉醒": "完成纸格测试"
+};
+function unlockAchievement(name) {
+    if(!achievements.includes(name)) {
+        achievements.push(name);
+        saveState();
+        achievementBadge.textContent = `🎉 ${name}`;
+        achievementBadge.style.opacity = '1';
+        setTimeout(()=>achievementBadge.style.opacity='0', 3000);
+    }
+}
+function checkCollectionAchievement() {
+    const col = JSON.parse(localStorage.getItem('collected')||'[]');
+    if (col.length >= 10) unlockAchievement("字迹收藏家");
+}
+function checkStreakAchievements() {
+    const streak = getStreakDays();
+    if (streak >= 7) unlockAchievement("七日之约");
+    let total = 0;
+    for (let i = 0; i < localStorage.length; i++) {
+        if (localStorage.key(i).startsWith('opened_')) total++;
+    }
+    if (total >= 30) unlockAchievement("月度之友");
+}
+
+// ==================== 收藏 ====================
+function collectSentence(sentence, isRareFlag=false) {
+    if (isDaily || isGuide) return;
+    let col = JSON.parse(localStorage.getItem('collected')||'[]');
+    if(!col.includes(sentence)) { col.push(sentence); localStorage.setItem('collected', JSON.stringify(col)); }
+    if(isRareFlag) {
+        let rareCol = JSON.parse(localStorage.getItem('collectedRare')||'[]');
+        if(!rareCol.includes(sentence)) { rareCol.push(sentence); localStorage.setItem('collectedRare', JSON.stringify(rareCol)); }
+    }
+    checkCollectionAchievement();
+}
+
+// ==================== UI 工具 ====================
+function updatePaperColor() {
+    const month = new Date().getMonth();
+    const season = month<2||month===11?'winter':(month<5?'spring':(month<8?'summer':'autumn'));
+    body.classList.remove('spring','summer','autumn','winter');
+    body.classList.add(season);
+    if (particleSystem) particleSystem.setSeason(season);
+}
+function showComfort(msg) {
+    comfortEl.textContent = msg;
+    comfortEl.style.opacity = '0.6';
+    setTimeout(()=>comfortEl.style.opacity='0', 3000);
+}
+function showHint(text, duration=2000) {
+    hintEl.textContent = text;
+    hintEl.style.opacity = '0.4';
+    setTimeout(()=>{ hintEl.style.opacity='0'; }, duration);
+}
+function ripple(e) {
+    const r = document.createElement('div'); r.className='ripple';
+    r.style.left = e.clientX-30+'px'; r.style.top = e.clientY-30+'px';
+    paper.appendChild(r); setTimeout(()=>r.remove(), 600);
+}
+function createInkDot(x,y) {
+    const dot=document.createElement('div'); dot.className='ink-dot';
+    dot.style.left=x+'%'; dot.style.top=y+'%';
+    dot.style.width = Math.random()*4+2+'px'; dot.style.height = dot.style.width;
+    paper.appendChild(dot); dot.style.opacity='0.2';
+    setTimeout(()=>{ dot.style.opacity='0'; setTimeout(()=>dot.remove(), 3000); }, 100);
+    unlockAchievement("墨痕初现");
+}
+function renderDateText() {
+    const now = new Date();
+    const year = now.getFullYear(), month = now.getMonth()+1, day = now.getDate();
+    const week = ['日','一','二','三','四','五','六'][now.getDay()];
+    const dateStr = `${year}年${month}月${day}日 周${week}`;
+    const {text, tag} = getTodaySpecialSentence();
+    const tagHtml = tag ? `<span class="festival-tag">${tag}</span>` : "";
+    dateTextEl.innerHTML = `${dateStr} ${tagHtml}<br>${text}`;
+}
+function updateAgingOverlay() {
+    const y = Math.min(texture.yellowing * 2, 15);
+    const w = Math.min(texture.whiteness * 2, 10);
+    agingOverlay.style.background = `radial-gradient(circle at 30% 70%, rgba(139,100,50,${y*0.003}) 0%, transparent 50%), radial-gradient(circle at 70% 30%, rgba(255,255,255,${w*0.005}) 0%, transparent 50%)`;
+}
+
+// ==================== 暗色模式 ====================
+function checkDarkMode() {
+    const hour = new Date().getHours();
+    if (hour >= 22 || hour < 6) {
+        body.classList.add('dark-mode');
+    } else {
+        body.classList.remove('dark-mode');
+    }
+}
+
+// ==================== 季节音效 ====================
+function initAudio() {
+    if (audioCtx) return;
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+}
+function startAmbientSound() {
+    if (!audioCtx) initAudio();
+    if (ambientNode) return;
+    const month = new Date().getMonth();
+    const season = month<2||month===11?'winter':(month<5?'spring':(month<8?'summer':'autumn'));
+
+    // Create ambient noise using oscillators + filters
+    const bufferSize = 2 * audioCtx.sampleRate;
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+
+    // Brown noise (softer than white)
+    let lastOut = 0;
+    for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        data[i] = (lastOut + (0.02 * white)) / 1.02;
+        lastOut = data[i];
+        data[i] *= 3.5;
+    }
+
+    const source = audioCtx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'lowpass';
+
+    // Different filter settings per season
+    switch(season) {
+        case 'spring': filter.frequency.value = 400; break; // rain-like
+        case 'summer': filter.frequency.value = 800; break; // crickets-like
+        case 'autumn': filter.frequency.value = 300; break; // wind-like
+        case 'winter': filter.frequency.value = 200; break; // deep wind
+    }
+
+    const gain = audioCtx.createGain();
+    gain.gain.value = 0.08;
+
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(audioCtx.destination);
+    source.start();
+
+    ambientNode = { source, filter, gain };
+}
+function stopAmbientSound() {
+    if (ambientNode) {
+        ambientNode.source.stop();
+        ambientNode = null;
+    }
+}
+function toggleSound() {
+    soundEnabled = !soundEnabled;
+    soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+    soundBtn.classList.toggle('active', soundEnabled);
+    if (soundEnabled) {
+        initAudio();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        startAmbientSound();
+    } else {
+        stopAmbientSound();
+    }
+}
+
+// ==================== 粒子系统 ====================
+class ParticleSystem {
+    constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.particles = [];
+        this.season = 'spring';
+        this.animId = null;
+        this.resize();
+        window.addEventListener('resize', ()=>this.resize());
+    }
+    resize() {
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+    }
+    setSeason(season) {
+        if (this.season === season) return;
+        this.season = season;
+        this.particles = [];
+        this.initParticles();
+    }
+    initParticles() {
+        const count = this.season==='summer'?12 : this.season==='winter'?30 : 20;
+        for (let i=0; i<count; i++) this.particles.push(this.createParticle(true));
+    }
+    createParticle(randomY=false) {
+        const w = this.canvas.width, h = this.canvas.height;
+        switch(this.season) {
+            case 'spring': return {
+                x: Math.random()*w, y: randomY ? Math.random()*h : -10,
+                size: Math.random()*4+2, speedX: Math.random()*0.5-0.25, speedY: Math.random()*0.8+0.3,
+                rotation: Math.random()*360, rotSpeed: Math.random()*2-1,
+                opacity: Math.random()*0.3+0.1, sway: Math.random()*Math.PI*2, swaySpeed: Math.random()*0.02+0.01,
+                color: `rgba(${200+Math.floor(Math.random()*55)},${150+Math.floor(Math.random()*60)},${180+Math.floor(Math.random()*50)},`
+            };
+            case 'summer': return {
+                x: Math.random()*w, y: Math.random()*h,
+                size: Math.random()*2+1, speedX: Math.random()*0.3-0.15, speedY: Math.random()*0.2-0.1,
+                opacity: 0, maxOpacity: Math.random()*0.5+0.2, phase: Math.random()*Math.PI*2,
+                phaseSpeed: Math.random()*0.03+0.01, color: `rgba(200,255,100,`
+            };
+            case 'autumn': return {
+                x: Math.random()*w, y: randomY ? Math.random()*h : -10,
+                size: Math.random()*5+3, speedX: Math.random()*1-0.3, speedY: Math.random()*0.6+0.2,
+                rotation: Math.random()*360, rotSpeed: Math.random()*3-1.5,
+                opacity: Math.random()*0.4+0.1, sway: Math.random()*Math.PI*2, swaySpeed: Math.random()*0.015+0.005,
+                color: `rgba(${180+Math.floor(Math.random()*75)},${100+Math.floor(Math.random()*60)},${30+Math.floor(Math.random()*40)},`
+            };
+            case 'winter': return {
+                x: Math.random()*w, y: randomY ? Math.random()*h : -10,
+                size: Math.random()*3+1, speedX: Math.random()*0.4-0.2, speedY: Math.random()*0.5+0.2,
+                opacity: Math.random()*0.5+0.1, sway: Math.random()*Math.PI*2, swaySpeed: Math.random()*0.01+0.005,
+                color: `rgba(255,255,255,`
+            };
+        }
+    }
+    update() {
+        const w = this.canvas.width, h = this.canvas.height;
+        this.particles.forEach((p, i) => {
+            switch(this.season) {
+                case 'spring':
+                    p.sway += p.swaySpeed;
+                    p.x += p.speedX + Math.sin(p.sway)*0.5;
+                    p.y += p.speedY;
+                    p.rotation += p.rotSpeed;
+                    if (p.y > h+10) this.particles[i] = this.createParticle(false);
+                    break;
+                case 'summer':
+                    p.phase += p.phaseSpeed;
+                    p.opacity = p.maxOpacity * (0.5 + 0.5*Math.sin(p.phase));
+                    p.x += p.speedX; p.y += p.speedY;
+                    if (p.phase > Math.PI*20) { p.phase = 0; p.opacity = 0; }
+                    break;
+                case 'autumn':
+                    p.sway += p.swaySpeed;
+                    p.x += p.speedX + Math.sin(p.sway)*0.8;
+                    p.y += p.speedY;
+                    p.rotation += p.rotSpeed;
+                    if (p.y > h+10) this.particles[i] = this.createParticle(false);
+                    break;
+                case 'winter':
+                    p.sway += p.swaySpeed;
+                    p.x += p.speedX + Math.sin(p.sway)*0.3;
+                    p.y += p.speedY;
+                    if (p.y > h+10) this.particles[i] = this.createParticle(false);
+                    break;
+            }
+        });
+    }
+    draw() {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        this.particles.forEach(p => {
+            this.ctx.save();
+            switch(this.season) {
+                case 'spring':
+                    this.ctx.translate(p.x, p.y);
+                    this.ctx.rotate(p.rotation * Math.PI/180);
+                    this.ctx.fillStyle = p.color + p.opacity + ')';
+                    this.ctx.beginPath();
+                    this.ctx.ellipse(0, 0, p.size, p.size*0.6, 0, 0, Math.PI*2);
+                    this.ctx.fill();
+                    break;
+                case 'summer':
+                    this.ctx.fillStyle = p.color + p.opacity + ')';
+                    this.ctx.beginPath();
+                    this.ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+                    this.ctx.fill();
+                    if (p.opacity > 0.3) {
+                        this.ctx.fillStyle = p.color + (p.opacity*0.3) + ')';
+                        this.ctx.beginPath();
+                        this.ctx.arc(p.x, p.y, p.size*3, 0, Math.PI*2);
+                        this.ctx.fill();
+                    }
+                    break;
+                case 'autumn':
+                    this.ctx.translate(p.x, p.y);
+                    this.ctx.rotate(p.rotation * Math.PI/180);
+                    this.ctx.fillStyle = p.color + p.opacity + ')';
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(0, -p.size);
+                    this.ctx.bezierCurveTo(p.size*0.8, -p.size*0.3, p.size*0.5, p.size*0.5, 0, p.size);
+                    this.ctx.bezierCurveTo(-p.size*0.5, p.size*0.5, -p.size*0.8, -p.size*0.3, 0, -p.size);
+                    this.ctx.fill();
+                    break;
+                case 'winter':
+                    this.ctx.fillStyle = p.color + p.opacity + ')';
+                    this.ctx.beginPath();
+                    this.ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+                    this.ctx.fill();
+                    break;
+            }
+            this.ctx.restore();
+        });
+    }
+    animate() {
+        this.update();
+        this.draw();
+        this.animId = requestAnimationFrame(()=>this.animate());
+    }
+    start() { this.initParticles(); this.animate(); }
+}
+
+const particleSystem = new ParticleSystem(particleCanvas);
+
+// ==================== 心情记录 ====================
+function recordMood(mood) {
+    let moods = JSON.parse(localStorage.getItem('moodHistory')||'[]');
+    moods.push({mood, date: new Date().toISOString()});
+    if (moods.length > 90) moods = moods.slice(-90);
+    localStorage.setItem('moodHistory', JSON.stringify(moods));
+}
+
+// ==================== 核心交互 ====================
+function clearAllTimers() {
+    clearTimeout(noClickTimer); clearTimeout(blankTimer);
+    clearTimeout(comfortTimer); clearTimeout(shakeComfortTimer);
+}
+
+function enterBlank() {
+    currentState = 'blank';
+    textEl.className = 'text-container';
+    questionEl.classList.remove('visible');
+    buttonsEl.classList.remove('visible');
+    moodSelector.classList.remove('visible');
+
+    const absence = getAbsenceDays();
+    if (absence >= 3) {
+        const greeting = absenceGreetings[Math.min(absence,7)] || absenceGreetings[7];
+        isRare=true; isDaily=isEaster=isGuide=false;
+        currentSentence = greeting.replace('{X}', absence);
+        textEl.textContent = currentSentence;
+        textEl.classList.add('visible','rare');
+        unlockAchievement("久别重逢");
+        setTimeout(()=>{ textEl.classList.remove('visible'); setTimeout(enterBlank, 3000); }, 10000);
+        return;
+    }
+
+    if (isFirstVisitToday()) {
+        isDaily=true; isRare=isEaster=isGuide=false;
+        const {text} = getTodaySpecialSentence();
+        currentSentence = text;
+        textEl.textContent = currentSentence;
+        textEl.classList.add('visible');
+        dailyBadge.style.opacity = '0.6';
+        setTimeout(()=>dailyBadge.style.opacity='0', 3000);
+        unlockAchievement("每日签到");
+        markTodayOpened();
+        checkStreakAchievements();
+        if (getStreakDays() >= 2) unlockAchievement("每日相伴");
+        setTimeout(()=>{ textEl.classList.remove('visible'); setTimeout(enterBlank, 3000); }, 12000);
+        return;
+    }
+
+    // Random sentence
+    const rand = Math.random();
+    if (rand < 0.01) {
+        isRare=true; isDaily=isEaster=isGuide=false;
+        const rIdx = Math.floor(Math.random()*rareSentences.length);
+        currentSentence = rareSentences[rIdx].replace('{X}', paperAge);
+        textEl.textContent = currentSentence;
+        textEl.classList.add('visible','rare');
+        unlockAchievement("遇见稀有");
+        collectSentence(currentSentence, true);
+    } else if (rand < 0.08) {
+        isGuide=true; isRare=isDaily=isEaster=false;
+        const pool = paperAge > 5 ? guideSentences.advanced : guideSentences.basic;
+        currentSentence = pool[Math.floor(Math.random()*pool.length)];
+        textEl.textContent = currentSentence;
+        textEl.classList.add('visible');
+    } else {
+        isRare=isDaily=isEaster=isGuide=false;
+        currentSentence = normalSentences[Math.floor(Math.random()*normalSentences.length)];
+        textEl.textContent = currentSentence;
+        textEl.classList.add('visible');
+    }
+
+    // After display, wait for click or timeout
+    noClickTimer = setTimeout(()=>{
+        if (currentState==='blank' && !isWriteMode) {
+            showHint('点击文字，和纸对话');
+            blankTimer = setTimeout(()=>{
+                if (blankChoiceCount >= 3 && !justTriggeredEaster) {
+                    isEaster=true; isRare=isDaily=isGuide=false;
+                    currentSentence = easterEggSentence;
+                    textEl.textContent = currentSentence;
+                    textEl.className = 'text-container visible easter-egg';
+                    justTriggeredEaster = true;
+                    setTimeout(()=>{ justTriggeredEaster=false; }, 86400000);
+                }
+                shakeComfortTimer = setTimeout(()=>{
+                    if (currentState==='blank') {
+                        showComfort('不选择，也是最好的选择');
+                        setTimeout(()=>{
+                            textEl.classList.remove('visible');
+                            setTimeout(enterBlank, 3000);
+                        }, 10000);
+                    }
+                }, 10000);
+            }, 15000);
+        }
+    }, 25000);
+
+    isRare=isDaily=isEaster=isGuide=false;
+}
+
+function enterChoice() {
+    currentState='choice';
+    textEl.classList.add('fixed');
+    clearAllTimers();
+    questionEl.textContent = choiceQuestions[questionIndex % choiceQuestions.length];
+    setTimeout(()=>{
+        questionEl.classList.add('visible');
+        buttonsEl.classList.add('visible');
+    }, 500);
+}
+
+function handleChoice(isBlank) {
+    if(isBlank) { blankChoiceCount++; texture.whiteness+=0.5; }
+    else { blankChoiceCount=0; texture.yellowing+=0.5; }
+    cycleCount++; paperAge++;
+    questionIndex++;
+    saveState();
+    updatePaperColor();
+    updateAgingOverlay();
+
+    if(cycleCount>=100) unlockAchievement("百次碰撞");
+    if(blankChoiceCount>=3) unlockAchievement("空白守护者");
+
+    const btn = isBlank ? document.getElementById('btn-blank') : document.getElementById('btn-written');
+    btn.classList.add('selected');
+    showComfort(isBlank ? '纸回归空白' : '纸留下字迹');
+
+    setTimeout(()=>{
+        textEl.className='text-container';
+        questionEl.classList.remove('visible');
+        buttonsEl.classList.remove('visible');
+    }, 1500);
+    setTimeout(()=>{
+        btn.classList.remove('selected');
+        moodSelector.classList.add('visible');
+    }, 2000);
+    setTimeout(()=>{
+        moodSelector.classList.remove('visible');
+        setTimeout(enterBlank, 500);
+    }, 8000);
+}
+
+// ==================== 收藏页 ====================
+function showCollection() {
+    const collected = JSON.parse(localStorage.getItem('collected')||'[]');
+    const rare = JSON.parse(localStorage.getItem('collectedRare')||'[]');
+    const myWords = JSON.parse(localStorage.getItem('myWords')||'[]');
+    const streak = getStreakDays();
+
+    let html = '<div class="overlay-title">📝 字迹收藏</div>';
+
+    // Stats
+    html += `<div class="stats-bar">
+        <div class="stat-item"><div class="stat-value">${streak}</div><div class="stat-label">连续天数</div></div>
+        <div class="stat-item"><div class="stat-value">${paperAge}</div><div class="stat-label">纸的年龄</div></div>
+        <div class="stat-item"><div class="stat-value">${cycleCount}</div><div class="stat-label">碰撞次数</div></div>
+        <div class="stat-item"><div class="stat-value">${achievements.length}</div><div class="stat-label">成就</div></div>
+    </div>`;
+
+    // Streak calendar
+    html += renderStreakCalendar();
+
+    // Mood trend
+    html += renderMoodTrend();
+
+    // Rare sentences
+    if(rare.length) {
+        html += '<div style="margin-top:16px;font-weight:bold;color:#8B5CF6;font-size:13px">✨ 稀有句子</div>';
+        html += '<ul class="overlay-list">';
+        rare.forEach(s=>html+=`<li class="rare">${s}</li>`);
+        html += '</ul>';
+    }
+
+    // My words
+    if(myWords.length) {
+        html += '<div style="margin-top:16px;font-weight:bold;color:#5a4a3a;font-size:13px">✍️ 我写下的字</div>';
+        html += '<ul class="overlay-list">';
+        myWords.slice(-10).reverse().forEach(w=>html+=`<li style="font-style:italic;color:#5a4a3a">${w.text}<span style="font-size:11px;color:rgba(0,0,0,0.2);margin-left:8px">${w.date}</span></li>`);
+        html += '</ul>';
+    }
+
+    // Collected
+    html += '<div style="margin-top:16px;font-weight:bold;font-size:13px">📄 收藏的字迹</div>';
+    html += '<ul class="overlay-list">';
+    collected.slice(-20).reverse().forEach(s=>html+=`<li>${s}</li>`);
+    if(collected.length===0 && rare.length===0) html += '<li>还没有字迹显现，快去和纸互动吧～</li>';
+    html += '</ul>';
+
+    // Achievements
+    html += `<div class="overlay-title" style="margin-top:20px">🏆 成就 (${achievements.length}/${Object.keys(ACHIEVEMENT_DEFS).length})</div>`;
+    html += '<div style="font-size:12px;line-height:2">';
+    for (const [name, desc] of Object.entries(ACHIEVEMENT_DEFS)) {
+        const unlocked = achievements.includes(name);
+        html += `<div style="opacity:${unlocked?1:0.3};margin-bottom:4px">${unlocked?'✅':'🔒'} ${name} <span style="color:rgba(0,0,0,0.3)">— ${desc}</span></div>`;
+    }
+    html += '</div>';
+
+    collectionContent.innerHTML = html;
+    collectionOverlay.style.display='flex';
+    setTimeout(()=>collectionOverlay.classList.add('visible'), 10);
+}
+
+function renderStreakCalendar() {
+    const now = new Date();
+    const year = now.getFullYear(), month = now.getMonth();
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month+1, 0).getDate();
+    const today = now.getDate();
+    const streak = getStreakDays();
+
+    let html = '<div class="streak-section">';
+    html += `<div class="streak-header"><span style="font-size:13px;opacity:0.6">${year}年${month+1}月</span><span class="streak-count"><span class="streak-fire">🔥</span> ${streak}天连续</span></div>`;
+    html += '<div class="calendar-grid">';
+
+    const weekdays = ['日','一','二','三','四','五','六'];
+    weekdays.forEach(d=>html+=`<div class="calendar-weekday">${d}</div>`);
+
+    for (let i=0; i<firstDay; i++) html += '<div class="calendar-day empty"></div>';
+
+    for (let d=1; d<=daysInMonth; d++) {
+        const date = new Date(year, month, d);
+        const key = 'opened_'+date.toDateString();
+        const visited = localStorage.getItem(key)==='1';
+        const isToday = d===today;
+        let cls = 'calendar-day';
+        if (visited) cls += ' visited';
+        if (isToday) cls += ' today';
+        html += `<div class="${cls}">${d}</div>`;
+    }
+
+    html += '</div></div>';
+    return html;
+}
+
+function renderMoodTrend() {
+    const moods = JSON.parse(localStorage.getItem('moodHistory')||'[]');
+    if (moods.length < 3) return '';
+
+    const moodMap = {happy:5, calm:4, sad:2, angry:1, blank:3};
+    const moodEmoji = {happy:'😊', calm:'🌙', sad:'😢', angry:'😤', blank:'⬜'};
+    const recent = moods.slice(-14);
+
+    let html = '<div class="mood-trend-wrap">';
+    html += '<div class="mood-trend-title">📈 近期心情轨迹</div>';
+    html += '<canvas class="mood-trend-chart" id="moodChart"></canvas>';
+    html += '<div class="mood-legend">';
+    html += '<span>😊 开心</span><span>🌙 平静</span><span>⬜ 空白</span><span>😢 低落</span><span>😤 烦躁</span>';
+    html += '</div></div>';
+
+    // Draw after DOM update
+    setTimeout(()=>{
+        const canvas = document.getElementById('moodChart');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.offsetWidth, h = canvas.offsetHeight;
+        canvas.width = w * 2; canvas.height = h * 2;
+        ctx.scale(2, 2);
+
+        const points = recent.map(m=>moodMap[m.mood]||3);
+        const step = w / (points.length - 1 || 1);
+
+        // Grid lines
+        ctx.strokeStyle = 'rgba(0,0,0,0.05)';
+        ctx.lineWidth = 0.5;
+        for (let i=1; i<=5; i++) {
+            const y = h - (i/5) * (h-10) - 5;
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+
+        // Line
+        ctx.strokeStyle = 'rgba(139,92,246,0.4)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        points.forEach((v, i)=>{
+            const x = i * step;
+            const y = h - (v/5) * (h-10) - 5;
+            if (i===0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        // Dots
+        points.forEach((v, i)=>{
+            const x = i * step;
+            const y = h - (v/5) * (h-10) - 5;
+            ctx.fillStyle = 'rgba(139,92,246,0.6)';
+            ctx.beginPath(); ctx.arc(x, y, 2.5, 0, Math.PI*2); ctx.fill();
+        });
+    }, 200);
+
+    return html;
+}
+
+// ==================== 回响之墙 ====================
+function showEchoWall() {
+    const userEchoes = JSON.parse(localStorage.getItem('userEchoes')||'[]');
+
+    let html = '<div class="overlay-title">🌊 回响之墙</div>';
+    html += '<div style="font-size:12px;color:rgba(0,0,0,0.3);text-align:center;margin-bottom:16px">来自其他纸友的声音</div>';
+
+    const allEchoes = [...echoPool.map(e=>({...e, isUser:false}))];
+    userEchoes.forEach(e=>{
+        const mins = Math.floor((Date.now() - new Date(e.date).getTime())/60000);
+        allEchoes.push({text:e.text, mood:e.mood, minutes:Math.max(1,mins), isUser:true, resonated:e.resonated||false});
+    });
+    allEchoes.sort((a,b)=>a.minutes-b.minutes);
+
+    allEchoes.slice(0, 15).forEach((echo, i) => {
+        html += `<div class="echo-item">
+            <span class="echo-mood">${echo.mood}</span>
+            <div class="echo-body">
+                <div class="echo-text" style="${echo.isUser?'color:#8B5CF6;font-style:italic':''}">${echo.text}</div>
+                <div class="echo-meta">${formatTimeAgo(echo.minutes)} ${echo.isUser?'· 你':''}</div>
+            </div>
+            <span class="echo-resonate ${echo.resonated?'resonated':''}" data-idx="${i}" onclick="resonateEcho(this,${i})">♩ 共鸣</span>
+        </div>`;
+    });
+
+    html += `<div class="echo-input-wrap">
+        <input class="echo-input" id="echoInput" placeholder="写下你的回响..." maxlength="30">
+        <button class="echo-submit" id="echoSubmit">发送</button>
+    </div>`;
+
+    echoContent.innerHTML = html;
+    echoOverlay.style.display='flex';
+    setTimeout(()=>echoOverlay.classList.add('visible'), 10);
+
+    setTimeout(()=>{
+        const submitBtn = document.getElementById('echoSubmit');
+        const input = document.getElementById('echoInput');
+        if (submitBtn && input) {
+            submitBtn.addEventListener('click', ()=>submitEcho(input));
+            input.addEventListener('keydown', e=>{ if(e.key==='Enter') submitEcho(input); });
+        }
+    }, 100);
+}
+
+function submitEcho(input) {
+    const text = input.value.trim();
+    if (!text) return;
+    const moods = ['😊','🌙','😢','😤','⬜'];
+    const mood = moods[Math.floor(Math.random()*moods.length)];
+    let userEchoes = JSON.parse(localStorage.getItem('userEchoes')||'[]');
+    userEchoes.push({text, mood, date:new Date().toISOString(), resonated:false});
+    if (userEchoes.length > 20) userEchoes = userEchoes.slice(-20);
+    localStorage.setItem('userEchoes', JSON.stringify(userEchoes));
+    unlockAchievement("回响者");
+    showEchoWall(); // refresh
+}
+
+function resonateEcho(el, idx) {
+    el.classList.add('resonated');
+    el.textContent = '♩ 已共鸣';
+}
+
+// ==================== 写字模式 ====================
+function enterWriteMode() {
+    isWriteMode = true;
+    textEl.classList.remove('visible');
+    questionEl.classList.remove('visible');
+    buttonsEl.classList.remove('visible');
+    moodSelector.classList.remove('visible');
+    paper.classList.add('write-mode');
+    writeInputWrap.classList.add('visible');
+    setTimeout(()=>writeInput.focus(), 300);
+}
+function exitWriteMode() {
+    const text = writeInput.value.trim();
+    if (text) {
+        let myWords = JSON.parse(localStorage.getItem('myWords')||'[]');
+        const dateStr = new Date().toLocaleDateString('zh-CN');
+        myWords.push({text, date:dateStr});
+        if (myWords.length > 30) myWords = myWords.slice(-30);
+        localStorage.setItem('myWords', JSON.stringify(myWords));
+        unlockAchievement("执笔人");
+
+        // Show the written text briefly
+        writeInputWrap.classList.remove('visible');
+        textEl.textContent = text;
+        textEl.className = 'text-container visible user-written';
+        setTimeout(()=>{
+            textEl.classList.remove('visible');
+            paper.classList.remove('write-mode');
+            isWriteMode = false;
+            writeInput.value = '';
+            setTimeout(enterBlank, 2000);
+        }, 5000);
+    } else {
+        writeInputWrap.classList.remove('visible');
+        paper.classList.remove('write-mode');
+        isWriteMode = false;
+        enterBlank();
+    }
+}
+
+// ==================== 分享系统（Canvas图片生成） ====================
+function showShare() {
+    const sentence = currentSentence || getTodaySpecialSentence().text;
+    const season = getSeasonName();
+    const streak = getStreakDays();
+
+    let html = '<div class="overlay-title">🔗 分享这张纸</div>';
+
+    // Preview card
+    html += '<div class="share-preview" id="sharePreview">';
+    html += `<div class="share-preview-text">"${sentence}"</div>`;
+    html += '<div class="share-preview-brand">空纸 · 四季长情</div>';
+    html += `<div class="share-preview-season">${season} · 连续${streak}天</div>`;
+    html += '</div>';
+
+    // Buttons
+    html += '<div class="share-btn-row">';
+    html += '<button class="share-btn primary" id="shareSaveBtn">📷 保存图片</button>';
+    html += '<button class="share-btn" id="shareCopyBtn">📋 复制文案</button>';
+    html += '<button class="share-btn" id="shareNativeBtn">📤 分享</button>';
+    html += '</div>';
+
+    shareContent.innerHTML = html;
+    shareOverlay.style.display='flex';
+    setTimeout(()=>shareOverlay.classList.add('visible'), 10);
+
+    setTimeout(()=>{
+        const saveBtn = document.getElementById('shareSaveBtn');
+        const copyBtn = document.getElementById('shareCopyBtn');
+        const nativeBtn = document.getElementById('shareNativeBtn');
+
+        if (saveBtn) saveBtn.addEventListener('click', ()=>{
+            generateShareImage(sentence, season, streak);
+        });
+
+        if (copyBtn) copyBtn.addEventListener('click', ()=>{
+            const shareText = `"${sentence}"\n\n——来自一张会等你的纸 · 空纸`;
+            navigator.clipboard.writeText(shareText).then(()=>{
+                copyBtn.textContent = '已复制 ✓';
+                setTimeout(()=>copyBtn.textContent='📋 复制文案', 2000);
+            }).catch(()=>{
+                // Fallback
+                const ta = document.createElement('textarea');
+                ta.value = shareText; document.body.appendChild(ta);
+                ta.select(); document.execCommand('copy');
+                document.body.removeChild(ta);
+                copyBtn.textContent = '已复制 ✓';
+                setTimeout(()=>copyBtn.textContent='📋 复制文案', 2000);
+            });
+        });
+
+        if (nativeBtn) nativeBtn.addEventListener('click', async ()=>{
+            unlockAchievement("分享者");
+            try {
+                // Generate image blob for sharing
+                const blob = await generateShareBlob(sentence, season, streak);
+                const file = new File([blob], '空纸分享.png', {type: 'image/png'});
+                if (navigator.share && navigator.canShare && navigator.canShare({files:[file]})) {
+                    await navigator.share({
+                        title: '空纸 · 四季长情',
+                        text: `"${sentence}"`,
+                        files: [file]
+                    });
+                } else if (navigator.share) {
+                    await navigator.share({
+                        title: '空纸 · 四季长情',
+                        text: `"${sentence}"\n\n——来自一张会等你的纸`
+                    });
+                } else {
+                    // Fallback: download
+                    downloadShareImage(blob);
+                }
+            } catch(e) {
+                // User cancelled or not supported - just download
+                const blob = await generateShareBlob(sentence, season, streak);
+                downloadShareImage(blob);
+            }
+        });
+    }, 100);
+}
+
+function generateShareImage(sentence, season, streak) {
+    const blob = generateShareBlob(sentence, season, streak);
+    blob.then(b => downloadShareImage(b));
+}
+
+async function generateShareBlob(sentence, season, streak) {
+    const canvas = shareCanvas;
+    const ctx = canvas.getContext('2d');
+    const W = 800, H = 1000;
+    canvas.width = W; canvas.height = H;
+
+    // Background
+    const seasonColors = {
+        '春': {bg1:'#f5f5eb', bg2:'#e8e8d8', accent:'#c9a0dc'},
+        '夏': {bg1:'#faf9f2', bg2:'#f0efe0', accent:'#a8d08d'},
+        '秋': {bg1:'#f5edd6', bg2:'#e8d8b8', accent:'#d4a054'},
+        '冬': {bg1:'#edf2f5', bg2:'#d8e2e8', accent:'#8ba8c0'}
+    };
+    const colors = seasonColors[season] || seasonColors['春'];
+
+    // Gradient background
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, colors.bg1);
+    grad.addColorStop(1, colors.bg2);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle texture dots
+    ctx.fillStyle = 'rgba(0,0,0,0.015)';
+    for (let i = 0; i < 200; i++) {
+        ctx.beginPath();
+        ctx.arc(Math.random()*W, Math.random()*H, Math.random()*3+1, 0, Math.PI*2);
+        ctx.fill();
+    }
+
+    // Paper area
+    const paperX = 80, paperY = 120, paperW = W-160, paperH = H-240;
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.fillRect(paperX, paperY, paperW, paperH);
+
+    // Paper shadow
+    ctx.shadowColor = 'rgba(0,0,0,0.05)';
+    ctx.shadowBlur = 20;
+    ctx.shadowOffsetY = 4;
+    ctx.fillStyle = 'rgba(255,255,255,0.3)';
+    ctx.fillRect(paperX, paperY, paperW, paperH);
+    ctx.shadowColor = 'transparent';
+
+    // Daily word watermark
+    const dw = getDailyWord();
+    ctx.font = '120px "SimSun", serif';
+    ctx.fillStyle = 'rgba(0,0,0,0.03)';
+    ctx.textAlign = 'center';
+    ctx.fillText(dw, W/2, paperY + 180);
+
+    // Main sentence
+    ctx.font = '28px "SimSun", serif';
+    ctx.fillStyle = '#333';
+    ctx.textAlign = 'center';
+
+    // Word wrap
+    const maxWidth = paperW - 80;
+    const lines = wrapText(ctx, `"${sentence}"`, maxWidth);
+    const lineHeight = 56;
+    const startY = paperY + paperH/2 - (lines.length * lineHeight)/2;
+    lines.forEach((line, i) => {
+        ctx.fillText(line, W/2, startY + i * lineHeight);
+    });
+
+    // Brand
+    ctx.font = '16px "SimSun", serif';
+    ctx.fillStyle = 'rgba(0,0,0,0.2)';
+    ctx.fillText('空纸 · 四季长情', W/2, paperY + paperH - 60);
+
+    // Season & streak
+    ctx.font = '13px "SimSun", serif';
+    ctx.fillStyle = 'rgba(0,0,0,0.12)';
+    ctx.fillText(`${season} · 连续${streak}天`, W/2, paperY + paperH - 35);
+
+    // Top date
+    const now = new Date();
+    const dateStr = `${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')}`;
+    ctx.font = '14px "SimSun", serif';
+    ctx.fillStyle = 'rgba(0,0,0,0.15)';
+    ctx.textAlign = 'left';
+    ctx.fillText(dateStr, paperX + 20, paperY + 30);
+
+    // Season indicator
+    ctx.fillStyle = colors.accent;
+    ctx.fillRect(paperX + 20, paperY + paperH - 20, 30, 3);
+
+    return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+}
+
+function wrapText(ctx, text, maxWidth) {
+    const lines = [];
+    let current = '';
+    for (let i = 0; i < text.length; i++) {
+        const test = current + text[i];
+        if (ctx.measureText(test).width > maxWidth && current) {
+            lines.push(current);
+            current = text[i];
+        } else {
+            current = test;
+        }
+    }
+    if (current) lines.push(current);
+    return lines;
+}
+
+function downloadShareImage(blob) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `空纸_${new Date().toLocaleDateString('zh-CN').replace(/\//g,'-')}.png`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url), 5000);
+    unlockAchievement("分享者");
+}
+
+// ==================== 时光信箱 ====================
+function showTimeCapsule() {
+    let capsules = JSON.parse(localStorage.getItem('timeCapsules')||'[]');
+    const now = new Date();
+
+    let html = '<div class="overlay-title">📮 时光信箱</div>';
+    html += '<div style="font-size:12px;color:rgba(0,0,0,0.3);text-align:center;margin-bottom:16px">写给未来的自己，到日子才能拆</div>';
+
+    // Existing capsules
+    if (capsules.length) {
+        html += '<div class="capsule-list">';
+        capsules.forEach((c, i) => {
+            const openDate = new Date(c.openDate);
+            const canOpen = now >= openDate;
+            const daysLeft = Math.ceil((openDate - now) / 86400000);
+            html += `<div class="capsule-item ${canOpen?'unlocked':'locked'}">
+                <div class="capsule-date">${canOpen?'🔓':'🔒'} ${c.openDate} ${canOpen?'— 可以拆开了':'— 还有'+daysLeft+'天'}</div>
+                <div class="capsule-text">${c.text}</div>
+                ${canOpen?`<div class="capsule-lock" style="color:#8B5CF6;cursor:pointer" onclick="removeCapsule(${i})">已阅读 · 点击收起</div>`:''}
+            </div>`;
+        });
+        html += '</div>';
+    }
+
+    // Write new capsule
+    html += '<div class="capsule-input-wrap">';
+    html += '<div style="font-size:13px;color:rgba(0,0,0,0.4);margin-bottom:8px">✍️ 给未来的自己写封信</div>';
+    html += '<textarea class="capsule-textarea" id="capsuleText" placeholder="写点什么给未来的自己..." maxlength="100" rows="3"></textarea>';
+
+    // Date picker - minimum tomorrow
+    const tomorrow = new Date(now.getTime() + 86400000);
+    const minDate = tomorrow.toISOString().split('T')[0];
+    html += `<input type="date" class="capsule-date-input" id="capsuleDate" min="${minDate}" value="">`;
+    html += '<button class="capsule-submit" id="capsuleSubmit">📮 寄出这封信</button>';
+    html += '</div>';
+
+    capsuleContent.innerHTML = html;
+    capsuleOverlay.style.display='flex';
+    setTimeout(()=>capsuleOverlay.classList.add('visible'), 10);
+
+    setTimeout(()=>{
+        const submitBtn = document.getElementById('capsuleSubmit');
+        if (submitBtn) submitBtn.addEventListener('click', ()=>{
+            const text = document.getElementById('capsuleText').value.trim();
+            const date = document.getElementById('capsuleDate').value;
+            if (!text) { showHintInOverlay('请写点什么'); return; }
+            if (!date) { showHintInOverlay('请选择拆信日期'); return; }
+            const openDate = new Date(date);
+            if (openDate <= new Date()) { showHintInOverlay('日期要在明天之后哦'); return; }
+
+            let caps = JSON.parse(localStorage.getItem('timeCapsules')||'[]');
+            caps.push({text, openDate:date, created:new Date().toISOString()});
+            if (caps.length > 20) caps = caps.slice(-20);
+            localStorage.setItem('timeCapsules', JSON.stringify(caps));
+            unlockAchievement("时光旅人");
+            showTimeCapsule(); // refresh
+        });
+    }, 100);
+}
+
+function removeCapsule(idx) {
+    let caps = JSON.parse(localStorage.getItem('timeCapsules')||'[]');
+    caps.splice(idx, 1);
+    localStorage.setItem('timeCapsules', JSON.stringify(caps));
+    showTimeCapsule();
+}
+
+function showHintInOverlay(msg) {
+    const hint = document.createElement('div');
+    hint.style.cssText = 'text-align:center;font-size:12px;color:#FF6B6B;margin-top:8px;transition:opacity 2s;';
+    hint.textContent = msg;
+    const wrap = document.querySelector('.capsule-input-wrap');
+    if (wrap) wrap.appendChild(hint);
+    setTimeout(()=>hint.style.opacity='0', 2000);
+    setTimeout(()=>hint.remove(), 4000);
+}
+
+// Check for capsules that can be opened today
+function checkCapsules() {
+    let caps = JSON.parse(localStorage.getItem('timeCapsules')||'[]');
+    const now = new Date();
+    const todayDate = now.toISOString().split('T')[0];
+    const openable = caps.filter(c => {
+        const openDate = new Date(c.openDate);
+        return now >= openDate;
+    });
+    if (openable.length > 0) {
+        setTimeout(()=>{
+            showComfort(`📮 你有${openable.length}封时光信可以拆开`);
+        }, 5000);
+    }
+}
+
+// ==================== 纸格测试 ====================
+function showPersonality() {
+    const type = calculatePersonality();
+    const blankRatio = cycleCount > 0 ? (texture.whiteness / (texture.whiteness + texture.yellowing)) : 0.5;
+
+    let html = '<div class="overlay-title">🧬 你的纸格</div>';
+
+    html += `<div class="personality-card">
+        <div class="personality-icon">${type.icon}</div>
+        <div class="personality-name">${type.name}</div>
+        <div class="personality-desc">${type.desc}</div>
+    </div>`;
+
+    // Dimension bars
+    html += '<div class="personality-bar-wrap">';
+    html += `<div class="personality-bar-row">
+        <span class="personality-bar-label">空白倾向</span>
+        <div class="personality-bar-track"><div class="personality-bar-fill" style="width:${blankRatio*100}%;background:#8B5CF6"></div></div>
+        <span class="personality-bar-value">${Math.round(blankRatio*100)}%</span>
+    </div>`;
+    html += `<div class="personality-bar-row">
+        <span class="personality-bar-label">墨迹倾向</span>
+        <div class="personality-bar-track"><div class="personality-bar-fill" style="width:${(1-blankRatio)*100}%;background:#333"></div></div>
+        <span class="personality-bar-value">${Math.round((1-blankRatio)*100)}%</span>
+    </div>`;
+
+    const moods = JSON.parse(localStorage.getItem('moodHistory')||'[]');
+    if (moods.length > 0) {
+        const moodCounts = {};
+        moods.forEach(m=>{moodCounts[m.mood]=(moodCounts[m.mood]||0)+1;});
+        const topMood = Object.entries(moodCounts).sort((a,b)=>b[1]-a[1])[0];
+        const moodNames = {happy:'开心',calm:'平静',sad:'低落',angry:'烦躁',blank:'空白'};
+        const topPct = Math.round(topMood[1]/moods.length*100);
+        html += `<div class="personality-bar-row">
+            <span class="personality-bar-label">主情绪</span>
+            <div class="personality-bar-track"><div class="personality-bar-fill" style="width:${topPct}%;background:#6BAB5E"></div></div>
+            <span class="personality-bar-value">${moodNames[topMood[0]]||topMood[0]}</span>
+        </div>`;
+    }
+
+    html += '</div>';
+
+    // Share personality
+    html += '<div style="text-align:center;margin-top:16px">';
+    html += '<button class="share-btn primary" id="sharePersonalityBtn">🔗 分享我的纸格</button>';
+    html += '</div>';
+
+    personalityContent.innerHTML = html;
+    personalityOverlay.style.display='flex';
+    setTimeout(()=>personalityOverlay.classList.add('visible'), 10);
+
+    unlockAchievement("纸格觉醒");
+
+    setTimeout(()=>{
+        const btn = document.getElementById('sharePersonalityBtn');
+        if (btn) btn.addEventListener('click', ()=>{
+            currentSentence = `我是「${type.name}」${type.icon} — ${type.desc.slice(0,20)}...`;
+            closeOverlays();
+            setTimeout(showShare, 300);
+        });
+    }, 100);
+}
+
+function calculatePersonality() {
+    const blankRatio = cycleCount > 0 ? (texture.whiteness / (texture.whiteness + texture.yellowing)) : 0.5;
+    const moods = JSON.parse(localStorage.getItem('moodHistory')||'[]');
+    const streak = getStreakDays();
+
+    // Determine personality based on accumulated data
+    if (blankRatio > 0.7) return PERSONALITY_TYPES[0]; // 空白守护者
+    if (blankRatio < 0.3) return PERSONALITY_TYPES[1]; // 墨迹行者
+
+    // Check mood patterns
+    if (moods.length > 5) {
+        const moodCounts = {};
+        moods.forEach(m=>{moodCounts[m.mood]=(moodCounts[m.mood]||0)+1;});
+        const angryRatio = (moodCounts.angry||0) / moods.length;
+        const calmRatio = (moodCounts.calm||0) / moods.length;
+        if (angryRatio > 0.3) return PERSONALITY_TYPES[3]; // 燃纸人
+        if (calmRatio > 0.4) return PERSONALITY_TYPES[2]; // 风中信
+    }
+
+    if (streak >= 7) return PERSONALITY_TYPES[4]; // 折纸人
+
+    // Default based on slight tendency
+    return blankRatio >= 0.5 ? PERSONALITY_TYPES[2] : PERSONALITY_TYPES[1];
+}
+
+// ==================== Overlay 管理 ====================
+function closeOverlays() {
+    [collectionOverlay, echoOverlay, shareOverlay, capsuleOverlay, personalityOverlay].forEach(o=>{
+        o.classList.remove('visible');
+        setTimeout(()=>o.style.display='none', 500);
+    });
+}
+
+document.getElementById('collectionClose').addEventListener('click', closeOverlays);
+document.getElementById('echoClose').addEventListener('click', closeOverlays);
+document.getElementById('shareClose').addEventListener('click', closeOverlays);
+document.getElementById('capsuleClose').addEventListener('click', closeOverlays);
+document.getElementById('personalityClose').addEventListener('click', closeOverlays);
+
+[collectionOverlay, echoOverlay, shareOverlay, capsuleOverlay, personalityOverlay].forEach(o=>{
+    o.addEventListener('click', e=>e.target===o && closeOverlays());
+});
+
+// ==================== 事件绑定 ====================
+// Menu
+menuBtn.addEventListener('click', ()=>{
+    menuOpen = !menuOpen;
+    menuPanel.classList.toggle('visible', menuOpen);
+});
+document.addEventListener('click', e=>{
+    if (menuOpen && !menuBtn.contains(e.target) && !menuPanel.contains(e.target)) {
+        menuOpen = false;
+        menuPanel.classList.remove('visible');
+    }
+});
+menuPanel.addEventListener('click', e=>{
+    const item = e.target.closest('.menu-item');
+    if (!item) return;
+    const action = item.dataset.action;
+    menuOpen = false;
+    menuPanel.classList.remove('visible');
+    switch(action) {
+        case 'collection': showCollection(); break;
+        case 'echo': showEchoWall(); break;
+        case 'write': enterWriteMode(); break;
+        case 'share': showShare(); break;
+        case 'capsule': showTimeCapsule(); break;
+        case 'personality': showPersonality(); break;
+    }
+});
+
+// Sound
+soundBtn.addEventListener('click', toggleSound);
+
+// Paper click
+paper.addEventListener('click', e=>{
+    if (isWriteMode) return;
+    if (e.target.closest('.btn') || e.target.closest('.mood-option') || e.target.closest('.write-input')) return;
+
+    ripple(e);
+    const rect = paper.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width * 100;
+    const y = (e.clientY - rect.top) / rect.height * 100;
+
+    const now = Date.now();
+    if (now - lastClickTime < 400) {
+        clickCount++;
+        if (clickCount >= 5) createInkDot(x, y);
+    } else {
+        clickCount = 1;
+    }
+    lastClickTime = now;
+
+    if (currentState === 'blank') {
+        collectSentence(currentSentence, isRare);
+        enterChoice();
+    }
+});
+
+// Choice buttons
+document.getElementById('btn-written').addEventListener('click', e=>{
+    e.stopPropagation();
+    handleChoice(false);
+});
+document.getElementById('btn-blank').addEventListener('click', e=>{
+    e.stopPropagation();
+    handleChoice(true);
+});
+
+// Mood selector
+document.querySelectorAll('.mood-option').forEach(opt=>{
+    opt.addEventListener('click', e=>{
+        e.stopPropagation();
+        document.querySelectorAll('.mood-option').forEach(o=>o.classList.remove('selected'));
+        opt.classList.add('selected');
+        recordMood(opt.dataset.mood);
+    });
+});
+
+// Write mode
+writeInput.addEventListener('blur', ()=>{
+    setTimeout(()=>{
+        if (isWriteMode && !writeInput.value.trim()) exitWriteMode();
+    }, 300);
+});
+writeInput.addEventListener('keydown', e=>{
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        exitWriteMode();
+    }
+});
+
+// Shake detection (easter egg)
+let lastShakeTime = 0;
+if (window.DeviceMotionEvent) {
+    window.addEventListener('devicemotion', e=>{
+        const acc = e.accelerationIncludingGravity;
+        if (!acc) return;
+        const force = Math.abs(acc.x) + Math.abs(acc.y) + Math.abs(acc.z);
+        if (force > 35 && Date.now() - lastShakeTime > 3000) {
+            lastShakeTime = Date.now();
+            // Scatter effect
+            if (currentState === 'blank' && textEl.classList.contains('visible')) {
+                textEl.style.transition = 'all 0.5s';
+                textEl.style.transform = `translate(${(Math.random()-0.5)*40}px, ${(Math.random()-0.5)*40}px) rotate(${(Math.random()-0.5)*10}deg)`;
+                textEl.style.opacity = '0';
+                setTimeout(()=>{
+                    textEl.style.transition = '';
+                    textEl.style.transform = '';
+                    enterBlank();
+                }, 1500);
+            }
+        }
+    });
+}
+
+// ==================== 启动 ====================
+function startApp() {
+    updatePaperColor();
+    checkDarkMode();
+    particleSystem.start();
+
+    // Daily word
+    dailyWordEl.textContent = getDailyWord();
+    setTimeout(()=>dailyWordEl.classList.add('visible'), 2000);
+
+    paper.classList.add('visible');
+    renderDateText();
+    updateAgingOverlay();
+    saveState();
+    enterBlank();
+
+    // Check capsules
+    checkCapsules();
+
+    // Progressive onboarding hints
+    const totalVisits = parseInt(localStorage.getItem('paperAge')||'0');
+    if (totalVisits < 3) {
+        setTimeout(()=>showOnboardingHint('点击文字，和纸对话'), 2000);
+        setTimeout(()=>showOnboardingHint('右上角 ··· 有更多功能'), 8000);
+    } else if (totalVisits < 10) {
+        setTimeout(()=>showOnboardingHint('试试在纸上写下你的字'), 3000);
+    }
+}
+
+function showOnboardingHint(text) {
+    const hint = document.createElement('div');
+    hint.className = 'onboarding-hint';
+    hint.textContent = text;
+    document.body.appendChild(hint);
+    setTimeout(()=>hint.remove(), 4500);
+}
+
+// Loading sequence (4.5s total)
+document.getElementById('loadingText').style.opacity = '1';
+setTimeout(()=>document.getElementById('loadingText').style.opacity='0', 1500);
+setTimeout(()=>{
+    document.getElementById('loadingScreen').style.opacity='0';
+    document.getElementById('openingScreen').style.opacity='1';
+}, 2000);
+setTimeout(()=>document.getElementById('openingLine1').style.opacity='1', 2800);
+setTimeout(()=>document.getElementById('openingLine2').style.opacity='1', 3600);
+setTimeout(()=>{
+    document.getElementById('openingScreen').style.opacity='0';
+    setTimeout(startApp, 800);
+    setTimeout(()=>{
+        document.getElementById('loadingScreen').remove();
+        document.getElementById('openingScreen').remove();
+    }, 1500);
+}, 4800);
+
+// Auto dark mode check every minute
+setInterval(checkDarkMode, 60000);
+</script>
+
+</body>
+</html>
